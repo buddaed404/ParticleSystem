@@ -6,10 +6,6 @@ ScaleAffector::ScaleAffector(float inStartSize, float inEndSize)
     startSize = inStartSize;
 }
 
-ScaleAffector::~ScaleAffector()
-{
-}
-
 void ScaleAffector::Apply(float dt, Particle *p)
 {
     float timeAlive = p->getTimeAlive();

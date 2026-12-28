@@ -31,7 +31,7 @@ class Particle
 
 public:
     Particle();
-    ~Particle();
+    ~Particle() = default;
 
     void render(const glm::mat4 &, const glm::mat4 &);
     void init();
@@ -57,39 +57,39 @@ public:
     Vertex *getVertices();
 
     //linked list references
-    Particle *prev;
-    Particle *next;
+    Particle *prev = nullptr;
+    Particle *next = nullptr;
 
 private:
     void _calcVertices(const glm::mat4 &);
 
     // object space vertices before transformations
     Vertex vertices[6] = {
-        {-.01, -.01, 0, 1, 0, 0, 1, 0, 0}, // bottom left
-        {-.01, .01, 0, 1, 0, 0, 1, 0, 1},  // top left
-        {.01, -.01, 0, 1, 0, 0, 1, 1, 0},  // bottom right
-        {.01, -.01, 0, 1, 0, 0, 1, 1, 0},  // bottom right
-        {.01, .01, 0, 1, 0, 0, 1, 1, 1},   // top right
-        {-.01, .01, 0, 1, 0, 0, 1, 0, 1}   // top left
+        {-.01f, -.01f, 0.0f, 1, 0, 0, 1, 0.0f, 0.0f}, // bottom left
+        {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f},  // top left
+        {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
+        {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
+        {.01f, .01f, 0.0f, 1, 0, 0, 1, 1.0f, 1.0f},   // top right
+        {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f}   // top left
     };
 
     // object space vertices after transformations
     Vertex finalVertices[6] = {
-        {-.01, -.01, 0, 1, 0, 0, 1, 0, 0}, // bottom left
-        {-.01, .01, 0, 1, 0, 0, 1, 0, 1},  // top left
-        {.01, -.01, 0, 1, 0, 0, 1, 1, 0},  // bottom right
-        {.01, -.01, 0, 1, 0, 0, 1, 1, 0},  // bottom right
-        {.01, .01, 0, 1, 0, 0, 1, 1, 1},   // top right
-        {-.01, .01, 0, 1, 0, 0, 1, 0, 1}   // top left
+        {-.01f, -.01f, 0.0f, 1, 0, 0, 1, 0.0f, 0.0f}, // bottom left
+        {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f},  // top left
+        {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
+        {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
+        {.01f, .01f, 0.0f, 1, 0, 0, 1, 1.0f, 1.0f},   // top right
+        {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f}   // top left
     };
 
-    glm::vec3 pos;
-    glm::vec3 rotation;
-    glm::vec3 scale;
-    glm::vec3 color;
-    glm::vec3 velocity;
+    glm::vec3 pos = glm::vec3(0, 0, 0);
+    glm::vec3 rotation = glm::vec3(0, 0, 0);
+    glm::vec3 scale = glm::vec3(10, 10, 10);
+    glm::vec3 color = glm::vec3(1, 0, 0);
+    glm::vec3 velocity = glm::vec3(0, 0, 0);
 
-    float life;
-    float timeAlive;
-    float fade;
+    float life = 5.0f;
+    float timeAlive = 0.0f;
+    float fade = 1.0f;
 };

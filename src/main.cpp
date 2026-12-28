@@ -11,12 +11,8 @@ class Week2: public wolf::App
 public:
     Week2() : App("Week 6")
     {
-        m_sampleRunner.addSample(new SampleFireEffectRunner(this));
-        m_sampleRunner.addSample(new SampleMagicCircle(this));
-    }
-
-    ~Week2()
-    {
+        m_sampleRunner.addSample(std::make_unique<SampleFireEffectRunner>(this));
+        m_sampleRunner.addSample(std::make_unique<SampleMagicCircle>(this));
     }
 
     void update(float dt) override

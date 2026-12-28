@@ -6,18 +6,9 @@ Effect::Effect(const std::string &file, const glm::vec3 &inPos)
     loadXML(file);
 }
 
-Effect::~Effect()
-{
-    for(Emitter* emitter: emitters)
-    {
-        delete emitter;
-    }
-    emitters.clear();
-}
-
 void Effect::update(float dt, const glm::mat4 &viewMatrix)
 {
-    for (Emitter *emitter : emitters)
+    for (const std::unique_ptr<Emitter> &emitter : emitters)
     {
         emitter->update(dt, viewMatrix);
     }
@@ -55,7 +46,7 @@ void Effect::loadXML(const std::string &file)
             element->QueryFloatAttribute("zoffset", &offset.z);
         }
 
-        emitters.push_back(new Emitter(path));
+        emitters.push_back(std::make_unique<Emitter>(path));
         emitters.back()->setPos(pos + offset);
 
         childNode = childNode->NextSibling();
@@ -69,7 +60,7 @@ void Effect::setPos(const glm::vec3 &inPos)
 
 void Effect::render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix)
 {
-    for (Emitter *emitter : emitters)
+    for (const std::unique_ptr<Emitter> &emitter : emitters)
     {
         emitter->render(viewMatrix, projMatrix);
     }

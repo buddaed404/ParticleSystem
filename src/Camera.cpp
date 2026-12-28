@@ -12,10 +12,6 @@ Camera::Camera(wolf::App *inApp)
     glfwSetInputMode(app->m_pWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 }
 
-Camera::~Camera()
-{
-}
-
 wolf::App *const Camera::getApp()
 {
     return app;
@@ -90,7 +86,6 @@ glm::mat4 const Camera::getPersProjection(float const width, float const height)
 
 void Camera::update(float const dt)
 {
-    float currentFrame = glfwGetTime();
     glm::vec2 mousePos = app->getMousePos();
     float speed = speedMultiplier * dt;
 
@@ -143,9 +138,9 @@ void Camera::update(float const dt)
 
     glm::vec3 front;
 
-    front.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    front.y = sin(glm::radians(pitch));
-    front.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+    front.x = static_cast<float>(cos(glm::radians(yaw)) * cos(glm::radians(pitch)));
+    front.y = static_cast<float>(sin(glm::radians(pitch)));
+    front.z = static_cast<float>(sin(glm::radians(yaw)) * cos(glm::radians(pitch)));
 
     cameraFront = glm::normalize(front);
 }

@@ -5,20 +5,21 @@
 #include "Emitter.h"
 #include "../samplefw/Square.h"
 #include "../samplefw/Sample.h"
+#include <memory>
 
 class SampleMagicCircle : public Sample
 {
 public:
     SampleMagicCircle(wolf::App *pApp) : Sample(pApp, "Plane") {}
-    ~SampleMagicCircle();
+    ~SampleMagicCircle() = default;
 
     void init() override;
     void update(float dt) override;
     void render(int width, int height) override;
 
 private:
-    Camera *camera;
-    Emitter *emitter;
-    Effect *effect;
-    Square *square;
+    std::unique_ptr<Camera> camera;
+    Emitter *emitter = nullptr;
+    std::unique_ptr<Effect> effect;
+    std::unique_ptr<Square> square;
 };
