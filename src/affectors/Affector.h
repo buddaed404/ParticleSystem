@@ -6,7 +6,7 @@ class Affector
     public:
     Affector(){}
 
-    virtual ~Affector(){}
+    virtual ~Affector() = default;
 
     virtual void Apply(float dt, Particle*) = 0;
 };

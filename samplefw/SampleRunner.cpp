@@ -6,15 +6,6 @@ SampleRunner::SampleRunner()
 {
 }
 
-SampleRunner::~SampleRunner()
-{
-    for(auto it = m_samples.begin(); it != m_samples.end(); ++it) 
-    {
-        auto sample = *it;
-        delete sample;
-    }
-}
-
 void SampleRunner::update(float dt)
 {
     m_pCurrSample->update(dt);
@@ -25,20 +16,20 @@ void SampleRunner::render(int width, int height)
     m_pCurrSample->render(width, height);
 }
 
-void SampleRunner::addSample(Sample* pSample)
+void SampleRunner::addSample(std::unique_ptr<Sample> pSample)
 {
-    for(auto it = m_samples.begin(); it != m_samples.end(); ++it) 
+    Sample* pRawSample = pSample.get();
+    for(const std::unique_ptr<Sample>& sample : m_samples)
     {
-        auto sample = *it;
-        if(sample == pSample)
+        if(sample.get() == pRawSample)
             return; // already got it
     }
 
-    m_samples.push_back(pSample);
+    m_samples.push_back(std::move(pSample));
 
     if(!m_pCurrSample)
     {
-        m_pCurrSample = pSample;
+        m_pCurrSample = m_samples.back().get();
         m_currSampleNumber = 0;
         _sampleChanged();
     }
@@ -48,7 +39,7 @@ void SampleRunner::switchToSampleNumber(int num)
 {
     if(num < m_samples.size())
     {
-        m_pCurrSample = m_samples[num];
+        m_pCurrSample = m_samples[num].get();
         m_currSampleNumber = num;
         _sampleChanged();
     }
@@ -60,7 +51,7 @@ void SampleRunner::switchToSampleWithName(const std::string& name)
     {
         if(m_samples[i]->getName() == name)
         {
-            m_pCurrSample = m_samples[i];
+            m_pCurrSample = m_samples[i].get();
             m_currSampleNumber = i;
             _sampleChanged();
             break;
@@ -71,7 +62,7 @@ void SampleRunner::switchToSampleWithName(const std::string& name)
 void SampleRunner::nextSample()
 {
     m_currSampleNumber = (m_currSampleNumber + 1) % m_samples.size();
-    m_pCurrSample = m_samples[m_currSampleNumber];
+    m_pCurrSample = m_samples[m_currSampleNumber].get();
     _sampleChanged();
 }
 

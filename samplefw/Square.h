@@ -1,12 +1,14 @@
 #pragma once
 
 #include "../wolf/wolf.h"
+#include "../src/resourceDeleters.h"
+#include <memory>
 
 class Square
 {
 public:
     Square(float scale);
-    ~Square();
+    ~Square() = default;
 
     void render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix);
 
@@ -41,11 +43,12 @@ private:
         {-1.0f, 1.0f, 0, 0, 1}   // top left
     };
 
-    wolf::VertexBuffer *m_pVB;
-    wolf::VertexDeclaration *m_pDecl;
+    std::unique_ptr<wolf::VertexBuffer, particle_rendering::detail::BufferDeleter> m_pVB;
+    std::unique_ptr<wolf::VertexDeclaration> m_pDecl;
 
-    glm::vec3 pos;
-    glm::vec3 scale;
+    glm::vec3 pos = glm::vec3(0, 0, 0);
+    glm::vec3 scale = glm::vec3(1, 1, 1);
 
-    wolf::Material *m_pMat;
+    std::unique_ptr<wolf::Texture, particle_rendering::detail::TextureDeleter> m_pTexture;
+    std::unique_ptr<wolf::Material, particle_rendering::detail::MaterialDeleter> m_pMat;
 };

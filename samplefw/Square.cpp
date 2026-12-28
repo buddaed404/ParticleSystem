@@ -7,21 +7,22 @@ Square::Square(float inScale)
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    m_pVB = wolf::BufferManager::CreateVertexBuffer(vertices, sizeof(Vertex) * 6);
-    m_pDecl = new wolf::VertexDeclaration();
+    m_pVB.reset(wolf::BufferManager::CreateVertexBuffer(vertices, sizeof(Vertex) * 6));
+    m_pDecl = std::make_unique<wolf::VertexDeclaration>();
     m_pDecl->Begin();
     m_pDecl->AppendAttribute(wolf::AT_Position, 3, wolf::CT_Float);
     m_pDecl->AppendAttribute(wolf::AT_TexCoord1, 2, wolf::CT_Float);
-    m_pDecl->SetVertexBuffer(m_pVB);
+    m_pDecl->SetVertexBuffer(m_pVB.get());
     m_pDecl->End();
 
-    m_pMat = wolf::MaterialManager::CreateMaterial("Circle");
+    m_pMat.reset(wolf::MaterialManager::CreateMaterial("Circle"));
     m_pMat->SetProgram("samplefw/data/square.vsh", "samplefw/data/square.fsh");
     m_pMat->SetDepthTest(true);
     m_pMat->SetDepthFunc(wolf::DF_LessEqual);
     m_pMat->SetDepthWrite(false);
 
-    m_pMat->SetTexture("tex", wolf::TextureManager::CreateTexture("data/magicCircle.png"));
+    m_pTexture.reset(wolf::TextureManager::CreateTexture("data/magicCircle.png"));
+    m_pMat->SetTexture("tex", m_pTexture.get());
 }
 
 glm::vec3 Square::getPos() const

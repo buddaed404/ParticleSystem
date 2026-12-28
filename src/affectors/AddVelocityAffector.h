@@ -5,7 +5,7 @@ class AddVelocityAffector : public Affector
 {
     public:
     AddVelocityAffector(float, float, float);
-    ~AddVelocityAffector();
+    ~AddVelocityAffector() override = default;
 
     void Apply(float dt, Particle *) override;
 

@@ -1,15 +1,9 @@
 #include "SampleFireEffect.h"
 
-SampleFireEffectRunner::~SampleFireEffectRunner()
-{
-	printf("Destroying fire effect Sample\n");
-	delete camera;
-}
-
 void SampleFireEffectRunner::init()
 {
-	camera = new Camera(m_pApp);
-	effect = new Effect("data/effect.xml", glm::vec3(0,0,0));
+	camera = std::make_unique<Camera>(m_pApp);
+	effect = std::make_unique<Effect>("data/effect.xml", glm::vec3(0,0,0));
 
 	camera->setPos(glm::vec3(0,0,20));
 }

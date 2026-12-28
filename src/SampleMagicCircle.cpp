@@ -1,15 +1,10 @@
 #include "SampleMagicCircle.h"
 
-SampleMagicCircle::~SampleMagicCircle()
-{
-	printf("Destroying magic circle Sample\n");
-}
-
 void SampleMagicCircle::init()
 {
-	camera = new Camera(m_pApp);
-	effect = new Effect("data/effect2.xml", glm::vec3(0,0,0));
-	square = new Square(8.5);
+	camera = std::make_unique<Camera>(m_pApp);
+	effect = std::make_unique<Effect>("data/effect2.xml", glm::vec3(0,0,0));
+	square = std::make_unique<Square>(8.5f);
 
 	camera->setPos(glm::vec3(0,0,20));
 }

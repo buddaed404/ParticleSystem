@@ -6,15 +6,11 @@ FadeAffector::FadeAffector(unsigned char inStartFade, unsigned char inEndFade)
     endFade = inEndFade;
 }
 
-FadeAffector::~FadeAffector()
-{
-}
-
 void FadeAffector::Apply(float dt, Particle *p)
 {
-    float currentFade = p->getFade();
+    float currentFade = static_cast<float>(p->getFade());
     float timeAlive = p->getTimeAlive();
-    float fadeDiff = endFade - startFade;
+    float fadeDiff = static_cast<float>(endFade) - static_cast<float>(startFade);
 
     currentFade = startFade + (fadeDiff * (timeAlive / p->getLife()));
 

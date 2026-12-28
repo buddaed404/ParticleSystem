@@ -10,7 +10,7 @@ Emitter::Emitter(const std::string &file)
 {
     this->loadXML(file);
 
-    vertices = (Vertex *)malloc(sizeof(Vertex) * 6 * NUMPARTICLES);
+    vertices.resize(6 * NUMPARTICLES);
 
     transform = glm::mat4(1);
 
@@ -20,7 +20,7 @@ Emitter::Emitter(const std::string &file)
     }
 
     // init all particles and place them in free list
-    pParticles = new Particle[NUMPARTICLES];
+    pParticles.resize(NUMPARTICLES);
     for (int i = 0; i < NUMPARTICLES; i++)
     {
         _addToFree(&pParticles[i]);
@@ -30,29 +30,20 @@ Emitter::Emitter(const std::string &file)
     this->init();
 }
 
-Emitter::~Emitter()
-{
-    free(vertices);
-    delete decl;
-    delete[] pParticles;
-    wolf::MaterialManager::DestroyMaterial(material);
-    wolf::BufferManager::DestroyBuffer(vertBuffer);
-}
-
 void Emitter::init()
 {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    vertBuffer = wolf::BufferManager::CreateVertexBuffer(vertices, sizeof(Vertex) * NUMPARTICLES * 6);
-    decl = new wolf::VertexDeclaration();
+    vertBuffer.reset(wolf::BufferManager::CreateVertexBuffer(vertices.data(), sizeof(Vertex) * NUMPARTICLES * 6));
+    decl = std::make_unique<wolf::VertexDeclaration>();
     decl->Begin();
     decl->AppendAttribute(wolf::AT_Position, 3, wolf::CT_Float);
     decl->AppendAttribute(wolf::AT_Color, 4, wolf::CT_UByte);
     decl->AppendAttribute(wolf::AT_TexCoord1, 2, wolf::CT_Float);
-    decl->SetVertexBuffer(vertBuffer);
+    decl->SetVertexBuffer(vertBuffer.get());
     decl->End();
 
-    material = wolf::MaterialManager::CreateMaterial(matName);
+    material.reset(wolf::MaterialManager::CreateMaterial(matName));
     material->SetProgram("data/particle.vsh", "data/particle.fsh");
     material->SetDepthTest(true);
     material->SetDepthFunc(wolf::DF_LessEqual);
@@ -69,7 +60,8 @@ void Emitter::init()
         material->SetBlendMode(wolf::BM_SrcAlpha, wolf::BM_OneMinusSrcAlpha);
     }
 
-    material->SetTexture("tex", wolf::TextureManager::CreateTexture(texture));
+    textureResource.reset(wolf::TextureManager::CreateTexture(texture));
+    material->SetTexture("tex", textureResource.get());
 }
 
 void Emitter::_addToFree(Particle *particle)
@@ -120,9 +112,9 @@ void Emitter::spawnParticle()
     else if (emitterType == Sphere)
     {
         float x, y, z;
-        x = rand();
-        y = rand();
-        z = rand();
+        x = static_cast<float>(rand());
+        y = static_cast<float>(rand());
+        z = static_cast<float>(rand());
 
         float mag = sqrt(x * x + y * y + z * z);
         x /= mag;
@@ -130,7 +122,7 @@ void Emitter::spawnParticle()
         z /= mag;
 
         // Math.cbrt is cube root
-        float c = cbrt(radius);
+        float c = static_cast<float>(cbrt(radius));
 
         int positiveOrNegative = rand() % 2;
 
@@ -152,8 +144,8 @@ void Emitter::spawnParticle()
         float x, z;
 
         int angle = rand();
-        x = radius * cos(angle);
-        z = radius * sin(angle);
+        x = static_cast<float>(radius * cos(angle));
+        z = static_cast<float>(radius * sin(angle));
 
         particle->setPos(glm::vec3(emitterPos.x + x, emitterPos.y, emitterPos.z + z));
     }
@@ -294,7 +286,7 @@ void Emitter::spawnParticle()
         }
         else
         {
-            lifetime = RAND_RANGE(minLife, maxLife);
+            lifetime = static_cast<float>(RAND_RANGE(minLife, maxLife));
         }
 
         particle->setLife(lifetime);
@@ -316,11 +308,11 @@ void Emitter::spawnParticle()
             fade = RAND_RANGE(minFade, maxFade);
         }
 
-        particle->setFade(fade);
+        particle->setFade(static_cast<float>(fade));
     }
     else
     {
-        particle->setFade(fade);
+        particle->setFade(static_cast<float>(fade));
     }
 }
 
@@ -444,7 +436,7 @@ void Emitter::_updateParticles(float dt, const glm::mat4 &viewMatrix)
             particleKilled(p);
         }
 
-        for (Affector *affector : affectors)
+        for (const std::unique_ptr<Affector> &affector : affectors)
         {
             affector->Apply(dt, particle);
         }
@@ -527,14 +519,14 @@ void Emitter::update(float dt, const glm::mat4 &viewMatrix)
     this->_updateParticles(dt, viewMatrix);
 
     // update vertex buffer
-    vertBuffer->Write(vertices, sizeof(Vertex) * 6 * numberOfActiveParticles);
+    vertBuffer->Write(vertices.data(), sizeof(Vertex) * 6 * numberOfActiveParticles);
 }
 
 void Emitter::_calcBurstTime()
 {
     if (randomBurstTime)
     {
-        timeToBurst = RAND_RANGE(minBurstTime, maxBurstTime);
+        timeToBurst = static_cast<float>(RAND_RANGE(minBurstTime, maxBurstTime));
     }
     else
     {
@@ -863,8 +855,7 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("endValue", &endValue);
 
-            ScaleAffector *affector = new ScaleAffector(startValue, endValue);
-            affectors.push_back(affector);
+            affectors.push_back(std::make_unique<ScaleAffector>(startValue, endValue));
         }
 
         else if (strcmp(type, "addVelocity") == 0)
@@ -886,8 +877,7 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("z", &z);
 
-            AddVelocityAffector *affector = new AddVelocityAffector(x, y, z);
-            affectors.push_back(affector);
+            affectors.push_back(std::make_unique<AddVelocityAffector>(x, y, z));
         }
 
         else
@@ -904,8 +894,9 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("endValue", &endValue);
 
-            FadeAffector *affector = new FadeAffector(startValue, endValue);
-            affectors.push_back(affector);
+            affectors.push_back(std::make_unique<FadeAffector>(
+                static_cast<unsigned char>(startValue),
+                static_cast<unsigned char>(endValue)));
         }
 
         childNode = childNode->Parent();

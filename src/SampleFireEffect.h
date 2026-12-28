@@ -4,19 +4,20 @@
 #include "Effect.h"
 #include "Emitter.h"
 #include "../samplefw/Sample.h"
+#include <memory>
 
 class SampleFireEffectRunner: public Sample
 {
 public:
     SampleFireEffectRunner(wolf::App* pApp) : Sample(pApp,"Plane") {}
-    ~SampleFireEffectRunner();
+    ~SampleFireEffectRunner() = default;
 
     void init() override;
     void update(float dt) override;
     void render(int width, int height) override;
 
 private:
-    Camera* camera;
-    Emitter* emitter;
-    Effect* effect;
+    std::unique_ptr<Camera> camera;
+    Emitter* emitter = nullptr;
+    std::unique_ptr<Effect> effect;
 };
