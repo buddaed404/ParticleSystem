@@ -6,6 +6,10 @@
 
 #define RAND_RANGE(X, Y) ((X) + (rand() % ((Y) + abs(X))))
 
+/**
+ * @brief Loads emitter settings and initializes its particles and resources.
+ * @param[in] file Emitter XML file path.
+ */
 Emitter::Emitter(const std::string &file)
 {
     this->loadXML(file);
@@ -30,6 +34,7 @@ Emitter::Emitter(const std::string &file)
     this->init();
 }
 
+/** @brief Creates the emitter's vertex and material resources. */
 void Emitter::init()
 {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -456,10 +461,10 @@ void Emitter::_updateParticles(float dt, const glm::mat4 &viewMatrix)
 }
 
 /**
- * stops spawning particles if emitter is expired
- * spawns particles and writes new vertices data to vertex buffer every frame
- * @param viewMatrix the view matrix of the camera to construct billboard from
- * */
+ * @brief Spawns and updates particles, then uploads their vertices.
+ * @param[in] dt Elapsed time in seconds.
+ * @param[in] viewMatrix Camera view matrix for particle billboards.
+ */
 void Emitter::update(float dt, const glm::mat4 &viewMatrix)
 {
     int numOfSpawns = 0;
@@ -534,6 +539,11 @@ void Emitter::_calcBurstTime()
     }
 }
 
+/**
+ * @brief Renders active particles.
+ * @param[in] viewMatrix Camera view matrix.
+ * @param[in] projMatrix Projection matrix.
+ */
 void Emitter::render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix)
 {
     glm::mat4 worldMatrix = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(emitterRot.x), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -552,9 +562,9 @@ void Emitter::render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix)
 }
 
 /**
- * reads xml script to init all required class members
- * @param file path to the xml script
- * */
+ * @brief Loads emitter configuration from XML.
+ * @param[in] file Emitter XML file path.
+ */
 void Emitter::loadXML(const std::string &file)
 {
     const char *type;

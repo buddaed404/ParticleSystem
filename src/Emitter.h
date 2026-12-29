@@ -1,4 +1,8 @@
 #pragma once
+/**
+ * @file
+ * @brief Particle emitter configuration and runtime management.
+ */
 #include "tinyxml.h"
 #include "affectors/Affector.h"
 #include "Particle.h"
@@ -8,14 +12,14 @@
 #include <memory>
 #include <vector>
 
-//the way the particles are spawned
+/** @brief Describes whether particles spawn continuously or in bursts. */
 enum EmissionMode
 {
     Continuous,
     Burst
 };
 
-//the shape the emitter will spawn particles in
+/** @brief Defines the shape used to spawn particles. */
 enum Type
 {
     Point,
@@ -24,7 +28,7 @@ enum Type
     Box
 };
 
-//different blendmodes to achieve a broader range of effects    
+/** @brief Defines the particle rendering blend mode. */
 enum BlendMode
 {
     Additive,
@@ -32,6 +36,7 @@ enum BlendMode
     None
 };
 
+/** @brief Loads, updates, renders, and manages a particle emitter. */
 class Emitter
 {
 public:

@@ -1,6 +1,11 @@
 #pragma once
+/**
+ * @file
+ * @brief Single particle state, geometry, and rendering interface.
+ */
 #include "../wolf/wolf.h"
 
+/** @brief Stores a particle vertex position, color, and texture coordinates. */
 struct Vertex
 {
     float x, y, z;
@@ -26,6 +31,7 @@ struct Vertex
     }
 };
 
+/** @brief Represents a particle and updates its rendered geometry over time. */
 class Particle
 {
 

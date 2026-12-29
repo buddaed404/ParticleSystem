@@ -21,6 +21,10 @@ must not be misrepresented as being the original software.
 distribution.
 */
 
+/**
+ * @file
+ * @brief Small replacement for std::string used by TinyXML.
+ */
 
 #ifndef TIXML_USE_STL
 
@@ -52,6 +56,7 @@ distribution.
    The buffer allocation is made by a simplistic power of 2 like mechanism : if we increase
    a string and there's no more room, we allocate a buffer twice as big as we need.
 */
+/** @brief Dynamically sized string implementation used by TinyXML. */
 class TiXmlString
 {
   public :
@@ -208,6 +213,7 @@ class TiXmlString
 	char* start() const { return rep_->str; }
 	char* finish() const { return rep_->str + rep_->size; }
 
+	/** @brief Internal string allocation and size data. */
 	struct Rep
 	{
 		size_type size, capacity;
@@ -281,6 +287,7 @@ TiXmlString operator + (const char* a, const TiXmlString & b);
    TiXmlOutStream is an emulation of std::ostream. It is based on TiXmlString.
    Only the operators that we need for TinyXML have been developped.
 */
+/** @brief Minimal string stream used by TinyXML. */
 class TiXmlOutStream : public TiXmlString
 {
 public :

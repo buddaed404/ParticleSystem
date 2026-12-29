@@ -1,11 +1,21 @@
 #include "Effect.h"
 
+/**
+ * @brief Loads an effect and sets its initial position.
+ * @param[in] file Effect XML file path.
+ * @param[in] inPos Initial effect position.
+ */
 Effect::Effect(const std::string &file, const glm::vec3 &inPos)
 {
     pos = inPos;
     loadXML(file);
 }
 
+/**
+ * @brief Updates each emitter in the effect.
+ * @param[in] dt Elapsed time in seconds.
+ * @param[in] viewMatrix Camera view matrix.
+ */
 void Effect::update(float dt, const glm::mat4 &viewMatrix)
 {
     for (const std::unique_ptr<Emitter> &emitter : emitters)
@@ -14,6 +24,10 @@ void Effect::update(float dt, const glm::mat4 &viewMatrix)
     }
 }
 
+/**
+ * @brief Loads emitters and offsets from an effect XML file.
+ * @param[in] file Effect XML file path.
+ */
 void Effect::loadXML(const std::string &file)
 {
     const char *path;
@@ -58,6 +72,11 @@ void Effect::setPos(const glm::vec3 &inPos)
     pos = inPos;
 }
 
+/**
+ * @brief Renders each emitter in the effect.
+ * @param[in] viewMatrix Camera view matrix.
+ * @param[in] projMatrix Projection matrix.
+ */
 void Effect::render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix)
 {
     for (const std::unique_ptr<Emitter> &emitter : emitters)

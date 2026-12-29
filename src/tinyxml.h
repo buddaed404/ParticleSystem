@@ -22,6 +22,10 @@ must not be misrepresented as being the original software.
 distribution.
 */
 
+/**
+ * @file
+ * @brief TinyXML document object model for reading and writing XML.
+ */
 
 #ifndef TINYXML_INCLUDED
 #define TINYXML_INCLUDED
@@ -96,6 +100,7 @@ const int TIXML_PATCH_VERSION = 2;
 /*	Internal structure for tracking location of items 
 	in the XML file.
 */
+/** @brief Stores a row and column location in XML input. */
 struct TiXmlCursor
 {
 	TiXmlCursor()		{ Clear(); }
@@ -125,6 +130,7 @@ struct TiXmlCursor
 
 	@sa TiXmlNode::Accept()
 */
+/** @brief Receives callbacks while walking an XML document. */
 class TiXmlVisitor
 {
 public:
@@ -151,6 +157,7 @@ public:
 };
 
 // Only used by Attribute::Query functions
+/** @brief Attribute query result codes. */
 enum 
 { 
 	TIXML_SUCCESS,
@@ -160,6 +167,7 @@ enum
 
 
 // Used by the parsing routines.
+/** @brief Supported XML text encodings. */
 enum TiXmlEncoding
 {
 	TIXML_ENCODING_UNKNOWN,
@@ -191,6 +199,7 @@ const TiXmlEncoding TIXML_DEFAULT_ENCODING = TIXML_ENCODING_UNKNOWN;
 	A Decleration contains: Attributes (not on tree)
 	@endverbatim
 */
+/** @brief Base class for TinyXML nodes and attributes. */
 class TiXmlBase
 {
 	friend class TiXmlNode;
@@ -261,6 +270,7 @@ public:
 	*/
 	static void EncodeString( const TIXML_STRING& str, TIXML_STRING* out );
 
+	/** @brief XML parser error codes. */
 	enum
 	{
 		TIXML_NO_ERROR = 0,
@@ -397,12 +407,14 @@ private:
 	TiXmlBase( const TiXmlBase& );				// not implemented.
 	void operator=( const TiXmlBase& base );	// not allowed.
 
+	/** @brief XML entity name and character data. */
 	struct Entity
 	{
 		const char*     str;
 		unsigned int	strLength;
 		char		    chr;
 	};
+	/** @brief XML entity table limits. */
 	enum
 	{
 		NUM_ENTITY = 5,
@@ -420,6 +432,7 @@ private:
 	in a document, or stand on its own. The type of a TiXmlNode
 	can be queried, and it can be cast to its more defined type.
 */
+/** @brief Base class for XML nodes in the document model. */
 class TiXmlNode : public TiXmlBase
 {
 	friend class TiXmlDocument;
@@ -459,6 +472,7 @@ public:
 	/** The types of XML nodes supported by TinyXml. (All the
 			unsupported types are picked up by UNKNOWN.)
 	*/
+	/** @brief Identifies the concrete XML node type. */
 	enum NodeType
 	{
 		TINYXML_DOCUMENT,
@@ -776,6 +790,7 @@ private:
 		  part of the tinyXML document object model. There are other
 		  suggested ways to look at this problem.
 */
+/** @brief Stores one XML attribute name and value. */
 class TiXmlAttribute : public TiXmlBase
 {
 	friend class TiXmlAttributeSet;
@@ -900,6 +915,7 @@ private:
 		- I like circular lists
 		- it demonstrates some independence from the (typical) doubly linked list.
 */
+/** @brief Maintains the linked set of attributes for an element. */
 class TiXmlAttributeSet
 {
 public:
@@ -937,6 +953,7 @@ private:
 	and can contain other elements, text, comments, and unknowns.
 	Elements also contain an arbitrary number of attributes.
 */
+/** @brief Represents an XML element and its attributes and children. */
 class TiXmlElement : public TiXmlNode
 {
 public:
@@ -1159,6 +1176,7 @@ private:
 
 /**	An XML comment.
 */
+/** @brief Represents an XML comment node. */
 class TiXmlComment : public TiXmlNode
 {
 public:
@@ -1209,6 +1227,7 @@ private:
 	you generally want to leave it alone, but you can change the output mode with 
 	SetCDATA() and query it with CDATA().
 */
+/** @brief Represents text or CDATA content in XML. */
 class TiXmlText : public TiXmlNode
 {
 	friend class TiXmlElement;
@@ -1282,6 +1301,7 @@ private:
 	handled as special cases, not generic attributes, simply
 	because there can only be at most 3 and they are always the same.
 */
+/** @brief Represents an XML declaration. */
 class TiXmlDeclaration : public TiXmlNode
 {
 public:
@@ -1351,6 +1371,7 @@ private:
 
 	DTD tags get thrown into TiXmlUnknowns.
 */
+/** @brief Represents an unrecognized XML tag. */
 class TiXmlUnknown : public TiXmlNode
 {
 public:
@@ -1390,6 +1411,7 @@ private:
 	XML pieces. It can be saved, loaded, and printed to the screen.
 	The 'value' of a document node is the xml file name.
 */
+/** @brief Owns and represents a complete XML document. */
 class TiXmlDocument : public TiXmlNode
 {
 public:
@@ -1635,6 +1657,7 @@ private:
 	}
 	@endverbatim
 */
+/** @brief Provides null-safe navigation through an XML node tree. */
 class TiXmlHandle
 {
 public:
@@ -1734,6 +1757,7 @@ private:
 	fprintf( stdout, "%s", printer.CStr() );
 	@endverbatim
 */
+/** @brief Formats an XML document into a string or stream. */
 class TiXmlPrinter : public TiXmlVisitor
 {
 public:

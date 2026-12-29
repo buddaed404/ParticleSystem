@@ -1,5 +1,9 @@
 #include "Camera.h"
 
+/**
+ * @brief Initializes the camera and disables the cursor.
+ * @param[in] inApp Application that provides input state.
+ */
 Camera::Camera(wolf::App *inApp)
 {
     cameraPos = glm::vec3(0.0f, 0.0f, 10.0f);
@@ -17,6 +21,9 @@ wolf::App *const Camera::getApp()
     return app;
 }
 
+/** @brief Returns the view matrix from the camera position and orientation.
+ * @return Camera view matrix.
+ */
 glm::mat4 Camera::getViewMatrix() const
 {
     return glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
@@ -84,6 +91,9 @@ glm::mat4 const Camera::getPersProjection(float const width, float const height)
     return persProjMatrix;
 }
 
+/** @brief Moves and rotates the camera using keyboard and mouse input.
+ * @param[in] dt Elapsed time in seconds.
+ */
 void Camera::update(float const dt)
 {
     glm::vec2 mousePos = app->getMousePos();

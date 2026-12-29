@@ -1,6 +1,11 @@
 #pragma once
+/**
+ * @file
+ * @brief Affector that adds velocity to particles.
+ */
 #include "Affector.h"
 
+/** @brief Adds a configured velocity offset to particles each update. */
 class AddVelocityAffector : public Affector
 {
     public:

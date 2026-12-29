@@ -1,6 +1,11 @@
 #pragma once
+/**
+ * @file
+ * @brief First-person camera controller and projection calculation.
+ */
 #include "../wolf/wolf.h"
 
+/** @brief Controls camera position, orientation, and perspective projection. */
 class Camera
 {
 public:

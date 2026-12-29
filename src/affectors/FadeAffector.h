@@ -1,6 +1,11 @@
 #pragma once
+/**
+ * @file
+ * @brief Affector that changes particle fade over time.
+ */
 #include "Affector.h"
 
+/** @brief Interpolates particle fade from a start to an end value. */
 class FadeAffector : public Affector
 {
     public:
