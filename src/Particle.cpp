@@ -3,26 +3,26 @@
 /** @brief Initializes particle state with default values. */
 Particle::Particle()
 {
-    life = 5.0f;
-    timeAlive = 0;
-    fade = 1;
-    velocity = glm::vec3(0, 0, 0);
-    pos = glm::vec3(0, 0, 0);
-    scale = glm::vec3(10, 10, 10);
-    next = NULL;
-    prev = NULL;
+    m_life = 5.0f;
+    m_timeAlive = 0;
+    m_fade = 1;
+    m_velocity = glm::vec3(0, 0, 0);
+    m_pos = glm::vec3(0, 0, 0);
+    m_scale = glm::vec3(10, 10, 10);
+    m_next = NULL;
+    m_prev = NULL;
 }
 
 Vertex *Particle::getVertices()
 {
-    return finalVertices;
+    return m_finalVertices;
 }
 
 /**
  * updates all vertices related to the particle
  * @param viewMatrix the view matrix of the camera to construct billboard from
  * */
-void Particle::_calcVertices(const glm::mat4 &viewMatrix)
+void Particle::calcVertices(const glm::mat4 &viewMatrix)
 {
     glm::mat4 rot = glm::mat4(
         glm::vec4(viewMatrix[0].x, viewMatrix[0].y, viewMatrix[0].z, 0),
@@ -32,133 +32,133 @@ void Particle::_calcVertices(const glm::mat4 &viewMatrix)
 
     rot = glm::transpose(rot);
 
-    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(rotation.x), glm::vec3(1.0f, 0.0f, 0.0f)) * rot;
-    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(rotation.y), glm::vec3(0.0f, 1.0f, 0.0f)) * rot;
-    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(rotation.z), glm::vec3(0.0f, 0.0f, 1.0f)) * rot;
+    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_rotation.x), glm::vec3(1.0f, 0.0f, 0.0f)) * rot;
+    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_rotation.y), glm::vec3(0.0f, 1.0f, 0.0f)) * rot;
+    rot = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_rotation.z), glm::vec3(0.0f, 0.0f, 1.0f)) * rot;
 
-    glm::vec4 vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[0].x, vertices[0].y, vertices[0].z, 1);
-    finalVertices[0].x = vector.x;
-    finalVertices[0].y = vector.y;
-    finalVertices[0].z = vector.z;
-    finalVertices[0].r = static_cast<unsigned char>(color.x);
-    finalVertices[0].g = static_cast<unsigned char>(color.y);
-    finalVertices[0].b = static_cast<unsigned char>(color.z);
-    finalVertices[0].a = static_cast<unsigned char>(fade);
+    glm::vec4 vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[0].m_x, m_vertices[0].m_y, m_vertices[0].m_z, 1);
+    m_finalVertices[0].m_x = vector.x;
+    m_finalVertices[0].m_y = vector.y;
+    m_finalVertices[0].m_z = vector.z;
+    m_finalVertices[0].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[0].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[0].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[0].m_a = static_cast<unsigned char>(m_fade);
 
-    vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[1].x, vertices[1].y, vertices[1].z, 1);
-    finalVertices[1].x = vector.x;
-    finalVertices[1].y = vector.y;
-    finalVertices[1].z = vector.z;
-    finalVertices[1].r = static_cast<unsigned char>(color.x);
-    finalVertices[1].g = static_cast<unsigned char>(color.y);
-    finalVertices[1].b = static_cast<unsigned char>(color.z);
-    finalVertices[1].a = static_cast<unsigned char>(fade);
+    vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[1].m_x, m_vertices[1].m_y, m_vertices[1].m_z, 1);
+    m_finalVertices[1].m_x = vector.x;
+    m_finalVertices[1].m_y = vector.y;
+    m_finalVertices[1].m_z = vector.z;
+    m_finalVertices[1].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[1].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[1].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[1].m_a = static_cast<unsigned char>(m_fade);
 
-    vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[2].x, vertices[2].y, vertices[2].z, 1);
-    finalVertices[2].x = vector.x;
-    finalVertices[2].y = vector.y;
-    finalVertices[2].z = vector.z;
-    finalVertices[2].r = static_cast<unsigned char>(color.x);
-    finalVertices[2].g = static_cast<unsigned char>(color.y);
-    finalVertices[2].b = static_cast<unsigned char>(color.z);
-    finalVertices[2].a = static_cast<unsigned char>(fade);
+    vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[2].m_x, m_vertices[2].m_y, m_vertices[2].m_z, 1);
+    m_finalVertices[2].m_x = vector.x;
+    m_finalVertices[2].m_y = vector.y;
+    m_finalVertices[2].m_z = vector.z;
+    m_finalVertices[2].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[2].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[2].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[2].m_a = static_cast<unsigned char>(m_fade);
 
-    vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[3].x, vertices[3].y, vertices[3].z, 1);
-    finalVertices[3].x = vector.x;
-    finalVertices[3].y = vector.y;
-    finalVertices[3].z = vector.z;
-    finalVertices[3].r = static_cast<unsigned char>(color.x);
-    finalVertices[3].g = static_cast<unsigned char>(color.y);
-    finalVertices[3].b = static_cast<unsigned char>(color.z);
-    finalVertices[3].a = static_cast<unsigned char>(fade);
+    vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[3].m_x, m_vertices[3].m_y, m_vertices[3].m_z, 1);
+    m_finalVertices[3].m_x = vector.x;
+    m_finalVertices[3].m_y = vector.y;
+    m_finalVertices[3].m_z = vector.z;
+    m_finalVertices[3].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[3].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[3].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[3].m_a = static_cast<unsigned char>(m_fade);
 
-    vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[4].x, vertices[4].y, vertices[4].z, 1);
-    finalVertices[4].x = vector.x;
-    finalVertices[4].y = vector.y;
-    finalVertices[4].z = vector.z;
-    finalVertices[4].r = static_cast<unsigned char>(color.x);
-    finalVertices[4].g = static_cast<unsigned char>(color.y);
-    finalVertices[4].b = static_cast<unsigned char>(color.z);
-    finalVertices[4].a = static_cast<unsigned char>(fade);
+    vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[4].m_x, m_vertices[4].m_y, m_vertices[4].m_z, 1);
+    m_finalVertices[4].m_x = vector.x;
+    m_finalVertices[4].m_y = vector.y;
+    m_finalVertices[4].m_z = vector.z;
+    m_finalVertices[4].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[4].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[4].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[4].m_a = static_cast<unsigned char>(m_fade);
 
-    vector = glm::translate(pos) * glm::scale(scale) * rot * glm::vec4(vertices[5].x, vertices[5].y, vertices[5].z, 1);
-    finalVertices[5].x = vector.x;
-    finalVertices[5].y = vector.y;
-    finalVertices[5].z = vector.z;
-    finalVertices[5].r = static_cast<unsigned char>(color.x);
-    finalVertices[5].g = static_cast<unsigned char>(color.y);
-    finalVertices[5].b = static_cast<unsigned char>(color.z);
-    finalVertices[5].a = static_cast<unsigned char>(fade);
+    vector = glm::translate(m_pos) * glm::scale(m_scale) * rot * glm::vec4(m_vertices[5].m_x, m_vertices[5].m_y, m_vertices[5].m_z, 1);
+    m_finalVertices[5].m_x = vector.x;
+    m_finalVertices[5].m_y = vector.y;
+    m_finalVertices[5].m_z = vector.z;
+    m_finalVertices[5].m_r = static_cast<unsigned char>(m_color.x);
+    m_finalVertices[5].m_g = static_cast<unsigned char>(m_color.y);
+    m_finalVertices[5].m_b = static_cast<unsigned char>(m_color.z);
+    m_finalVertices[5].m_a = static_cast<unsigned char>(m_fade);
 }
 
 void Particle::setPos(const glm::vec3 &inPos)
 {
-    pos = inPos;
+    m_pos = inPos;
 }
 
 void Particle::setRotation(const glm::vec3 &inRotion)
 {
-    rotation = inRotion;
+    m_rotation = inRotion;
 }
 
 void Particle::setVelocity(const glm::vec3 &inVelocity)
 {
-    velocity = inVelocity;
+    m_velocity = inVelocity;
 }
 
 void Particle::setColor(const glm::vec3 &inColor)
 {
-    color = inColor;
+    m_color = inColor;
 }
 
 void Particle::setScale(const glm::vec3 &inScale)
 {
-    scale = inScale;
+    m_scale = inScale;
 }
 
 void Particle::setLife(float inLife)
 {
-    life = inLife;
+    m_life = inLife;
 }
 
 void Particle::setFade(float inFade)
 {
-    fade = inFade;
+    m_fade = inFade;
 }
 
 void Particle::resetTimeAlive()
 {
-    timeAlive = 0;
+    m_timeAlive = 0;
 }
 
 glm::vec3 Particle::getScale() const
 {
-    return scale;
+    return m_scale;
 }
 
 float Particle::getLife() const
 {
-    return life;
+    return m_life;
 }
 
 unsigned char Particle::getFade() const
 {
-    return static_cast<unsigned char>(fade);
+    return static_cast<unsigned char>(m_fade);
 }
 
 float Particle::getTimeAlive() const
 {
-    return timeAlive;
+    return m_timeAlive;
 }
 
 glm::vec3 Particle::getVelocity() const
 {
-    return velocity;
+    return m_velocity;
 }
 
 glm::vec3 Particle::getPos() const
 {
-    return pos;
+    return m_pos;
 }
 
 /**
@@ -168,7 +168,7 @@ glm::vec3 Particle::getPos() const
  */
 void Particle::update(float dt, const glm::mat4 &viewMatrix)
 {
-    timeAlive += dt;
-    pos += velocity * dt;
-    this->_calcVertices(viewMatrix);
+    m_timeAlive += dt;
+    m_pos += m_velocity * dt;
+    this->calcVertices(viewMatrix);
 }

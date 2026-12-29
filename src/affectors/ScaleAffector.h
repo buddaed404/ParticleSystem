@@ -12,9 +12,9 @@ public:
     ScaleAffector(float, float);
     ~ScaleAffector() override = default;
 
-    void Apply(float dt, Particle *) override;
+    void apply(float dt, Particle &) override;
 
 private:
-    float endSize = 0.0f;
-    float startSize = 0.0f;
+    float m_endSize = 0.0f;
+    float m_startSize = 0.0f;
 };

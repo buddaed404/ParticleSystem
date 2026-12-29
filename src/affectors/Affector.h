@@ -17,5 +17,5 @@ class Affector
      * @brief Applies the affector to a particle.
      * @param[in] dt Elapsed seconds.
      */
-    virtual void Apply(float dt, Particle*) = 0;
+    virtual void apply(float dt, Particle &) = 0;
 };

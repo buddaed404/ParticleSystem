@@ -15,7 +15,7 @@
 class SampleMagicCircle : public Sample
 {
 public:
-    SampleMagicCircle(wolf::App *pApp) : Sample(pApp, "Plane") {}
+    explicit SampleMagicCircle(wolf::App &app) : Sample(app, "Plane") {}
     ~SampleMagicCircle() = default;
 
     void init() override;
@@ -23,8 +23,8 @@ public:
     void render(int width, int height) override;
 
 private:
-    std::unique_ptr<Camera> camera;
-    Emitter *emitter = nullptr;
-    std::unique_ptr<Effect> effect;
-    std::unique_ptr<Square> square;
+    std::unique_ptr<Camera> m_pCamera;
+    Emitter *m_pEmitter = nullptr;
+    std::unique_ptr<Effect> m_pEffect;
+    std::unique_ptr<Square> m_pSquare;
 };

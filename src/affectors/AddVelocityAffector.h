@@ -12,8 +12,8 @@ class AddVelocityAffector : public Affector
     AddVelocityAffector(float, float, float);
     ~AddVelocityAffector() override = default;
 
-    void Apply(float dt, Particle *) override;
+    void apply(float dt, Particle &) override;
 
     private:
-    glm::vec3 velocityOffset;
+    glm::vec3 m_velocityOffset;
 };

@@ -17,8 +17,8 @@ public:
     /** @brief Creates the application and registers its particle samples. */
     Week2() : App("Week 6")
     {
-        m_sampleRunner.addSample(std::make_unique<SampleFireEffectRunner>(this));
-        m_sampleRunner.addSample(std::make_unique<SampleMagicCircle>(this));
+        m_sampleRunner.addSample(std::make_unique<SampleFireEffectRunner>(*this));
+        m_sampleRunner.addSample(std::make_unique<SampleMagicCircle>(*this));
     }
 
     /**

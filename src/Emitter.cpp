@@ -14,21 +14,21 @@ Emitter::Emitter(const std::string &file)
 {
     this->loadXML(file);
 
-    vertices.resize(6 * NUMPARTICLES);
+    m_vertices.resize(6 * m_numParticles);
 
-    transform = glm::mat4(1);
+    m_transform = glm::mat4(1);
 
-    if (mode == Burst)
+    if (m_mode == kBurst)
     {
-        this->_calcBurstTime();
+        this->calcBurstTime();
     }
 
     // init all particles and place them in free list
-    pParticles.resize(NUMPARTICLES);
-    for (int i = 0; i < NUMPARTICLES; i++)
+    m_particles.resize(m_numParticles);
+    for (int i = 0; i < m_numParticles; i++)
     {
-        _addToFree(&pParticles[i]);
-        pParticles[i].setRotation(particleRot);
+        addToFree(m_particles[i]);
+        m_particles[i].setRotation(m_particleRot);
     }
 
     this->init();
@@ -39,64 +39,64 @@ void Emitter::init()
 {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    vertBuffer.reset(wolf::BufferManager::CreateVertexBuffer(vertices.data(), sizeof(Vertex) * NUMPARTICLES * 6));
-    decl = std::make_unique<wolf::VertexDeclaration>();
-    decl->Begin();
-    decl->AppendAttribute(wolf::AT_Position, 3, wolf::CT_Float);
-    decl->AppendAttribute(wolf::AT_Color, 4, wolf::CT_UByte);
-    decl->AppendAttribute(wolf::AT_TexCoord1, 2, wolf::CT_Float);
-    decl->SetVertexBuffer(vertBuffer.get());
-    decl->End();
+    m_pVertBuffer.reset(wolf::BufferManager::CreateVertexBuffer(m_vertices.data(), sizeof(Vertex) * m_numParticles * 6));
+    m_pDecl = std::make_unique<wolf::VertexDeclaration>();
+    m_pDecl->Begin();
+    m_pDecl->AppendAttribute(wolf::AT_Position, 3, wolf::CT_Float);
+    m_pDecl->AppendAttribute(wolf::AT_Color, 4, wolf::CT_UByte);
+    m_pDecl->AppendAttribute(wolf::AT_TexCoord1, 2, wolf::CT_Float);
+    m_pDecl->SetVertexBuffer(m_pVertBuffer.get());
+    m_pDecl->End();
 
-    material.reset(wolf::MaterialManager::CreateMaterial(matName));
-    material->SetProgram("data/particle.vsh", "data/particle.fsh");
-    material->SetDepthTest(true);
-    material->SetDepthFunc(wolf::DF_LessEqual);
-    material->SetDepthWrite(false);
+    m_pMaterial.reset(wolf::MaterialManager::CreateMaterial(m_matName));
+    m_pMaterial->SetProgram("data/particle.vsh", "data/particle.fsh");
+    m_pMaterial->SetDepthTest(true);
+    m_pMaterial->SetDepthFunc(wolf::DF_LessEqual);
+    m_pMaterial->SetDepthWrite(false);
 
-    if (blending == Additive)
+    if (m_blending == kAdditive)
     {
-        material->SetBlend(true);
-        material->SetBlendMode(wolf::BM_SrcAlpha, wolf::BM_DstAlpha);
+        m_pMaterial->SetBlend(true);
+        m_pMaterial->SetBlendMode(wolf::BM_SrcAlpha, wolf::BM_DstAlpha);
     }
-    else if (blending == Fade)
+    else if (m_blending == kFade)
     {
-        material->SetBlend(true);
-        material->SetBlendMode(wolf::BM_SrcAlpha, wolf::BM_OneMinusSrcAlpha);
+        m_pMaterial->SetBlend(true);
+        m_pMaterial->SetBlendMode(wolf::BM_SrcAlpha, wolf::BM_OneMinusSrcAlpha);
     }
 
-    textureResource.reset(wolf::TextureManager::CreateTexture(texture));
-    material->SetTexture("tex", textureResource.get());
+    m_pTextureResource.reset(wolf::TextureManager::CreateTexture(m_texture));
+    m_pMaterial->SetTexture("tex", m_pTextureResource.get());
 }
 
-void Emitter::_addToFree(Particle *particle)
+void Emitter::addToFree(Particle &particle)
 {
-    if (freeListHead == NULL) // first insertion check
+    if (m_pFreeListHead == NULL) // first insertion check
     {
-        freeListHead = particle;
+        m_pFreeListHead = &particle;
     }
     else
     {
-        particle->next = freeListHead;
-        particle->prev = NULL;
-        freeListHead->prev = particle;
-        freeListHead = particle; // update head
+        particle.m_next = m_pFreeListHead;
+        particle.m_prev = NULL;
+        m_pFreeListHead->m_prev = &particle;
+        m_pFreeListHead = &particle; // update head
     }
 }
 
 void Emitter::setPos(const glm::vec3 &inPos)
 {
-    emitterPos = inPos;
+    m_emitterPos = inPos;
 }
 
 void Emitter::setParticlePos(const glm::vec3 &inPos)
 {
-    particlePos = inPos;
+    m_particlePos = inPos;
 }
 
 void Emitter::setRot(const glm::vec3 &inRot)
 {
-    emitterRot = inRot;
+    m_emitterRot = inRot;
 }
 
 /**
@@ -106,15 +106,15 @@ void Emitter::setRot(const glm::vec3 &inRot)
 void Emitter::spawnParticle()
 {
     Particle *particle = getFreeParticle();
-    _addToActive(particle);
+    addToActive(*particle);
 
     // default shape
-    if (emitterType == Point)
+    if (m_emitterType == kPoint)
     {
-        particle->setPos(particlePos);
+        particle->setPos(m_particlePos);
     }
     // render inside a sphere area
-    else if (emitterType == Sphere)
+    else if (m_emitterType == kSphere)
     {
         float x, y, z;
         x = static_cast<float>(rand());
@@ -127,32 +127,32 @@ void Emitter::spawnParticle()
         z /= mag;
 
         // Math.cbrt is cube root
-        float c = static_cast<float>(cbrt(radius));
+        float c = static_cast<float>(cbrt(m_radius));
 
         int positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? x = (emitterPos.x + x * c) : x = (emitterPos.x - x * c);
+        positiveOrNegative == 1 ? x = (m_emitterPos.x + x * c) : x = (m_emitterPos.x - x * c);
 
         positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? y = (emitterPos.y + y * c) : y = (emitterPos.y - y * c);
+        positiveOrNegative == 1 ? y = (m_emitterPos.y + y * c) : y = (m_emitterPos.y - y * c);
 
         positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? z = (emitterPos.z + z * c) : z = (emitterPos.z - z * c);
+        positiveOrNegative == 1 ? z = (m_emitterPos.z + z * c) : z = (m_emitterPos.z - z * c);
 
         particle->setPos(glm::vec3(x, y, z));
     }
     //  render on the edge of the circle
-    else if (emitterType == CircleEdge)
+    else if (m_emitterType == kCircleEdge)
     {
         float x, z;
 
         int angle = rand();
-        x = static_cast<float>(radius * cos(angle));
-        z = static_cast<float>(radius * sin(angle));
+        x = static_cast<float>(m_radius * cos(angle));
+        z = static_cast<float>(m_radius * sin(angle));
 
-        particle->setPos(glm::vec3(emitterPos.x + x, emitterPos.y, emitterPos.z + z));
+        particle->setPos(glm::vec3(m_emitterPos.x + x, m_emitterPos.y, m_emitterPos.z + z));
     }
     // render inside a box area
     else
@@ -164,94 +164,94 @@ void Emitter::spawnParticle()
         yoffset = ((float)(rand())) / RAND_MAX;
         zoffset = ((float)(rand())) / RAND_MAX;
 
-        xoffset = xoffset * boxX;
-        yoffset = yoffset * boxY;
-        zoffset = zoffset * boxZ;
+        xoffset = xoffset * m_boxX;
+        yoffset = yoffset * m_boxY;
+        zoffset = zoffset * m_boxZ;
 
         int positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? xoffset = (emitterPos.x + xoffset) : xoffset = (emitterPos.x - xoffset);
+        positiveOrNegative == 1 ? xoffset = (m_emitterPos.x + xoffset) : xoffset = (m_emitterPos.x - xoffset);
 
         positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? yoffset = (emitterPos.y + yoffset) : yoffset = (emitterPos.y - yoffset);
+        positiveOrNegative == 1 ? yoffset = (m_emitterPos.y + yoffset) : yoffset = (m_emitterPos.y - yoffset);
 
         positiveOrNegative = rand() % 2;
 
-        positiveOrNegative == 1 ? zoffset = (emitterPos.z + zoffset) : zoffset = (emitterPos.z - zoffset);
+        positiveOrNegative == 1 ? zoffset = (m_emitterPos.z + zoffset) : zoffset = (m_emitterPos.z - zoffset);
 
         particle->setPos(glm::vec3(xoffset, yoffset, zoffset));
     }
 
     // color
-    if (randomColor)
+    if (m_randomColor)
     {
         int r, g, b;
 
-        if (minColor.r == maxColor.r && minColor.r == 0)
+        if (m_minColor.r == m_maxColor.r && m_minColor.r == 0)
         {
             r = 0;
         }
         else
         {
-            r = RAND_RANGE((int)minColor.r, (int)maxColor.r);
+            r = RAND_RANGE((int)m_minColor.r, (int)m_maxColor.r);
         }
 
-        if (minColor.g == maxColor.g && minColor.g == 0)
+        if (m_minColor.g == m_maxColor.g && m_minColor.g == 0)
         {
             g = 0;
         }
         else
         {
-            g = RAND_RANGE((int)minColor.g, (int)maxColor.g);
+            g = RAND_RANGE((int)m_minColor.g, (int)m_maxColor.g);
         }
 
-        if (minColor.b == maxColor.b && minColor.b == 0)
+        if (m_minColor.b == m_maxColor.b && m_minColor.b == 0)
         {
             b = 0;
         }
         else
         {
-            b = RAND_RANGE((int)minColor.b, (int)maxColor.b);
+            b = RAND_RANGE((int)m_minColor.b, (int)m_maxColor.b);
         }
 
         particle->setColor(glm::vec3(r, g, b));
     }
     else
     {
-        particle->setColor(color);
+        particle->setColor(m_color);
     }
 
     // velocity
-    if (randomVelocity)
+    if (m_randomVelocity)
     {
         int x, y, z;
 
-        if (minVelocity.x == maxVelocity.x && minVelocity.x == 0)
+        if (m_minVelocity.x == m_maxVelocity.x && m_minVelocity.x == 0)
         {
             x = 0;
         }
         else
         {
-            x = RAND_RANGE((int)minVelocity.x, (int)maxVelocity.x);
+            x = RAND_RANGE((int)m_minVelocity.x, (int)m_maxVelocity.x);
         }
 
-        if (minVelocity.y == maxVelocity.y && minVelocity.y == 0)
+        if (m_minVelocity.y == m_maxVelocity.y && m_minVelocity.y == 0)
         {
             y = 0;
         }
         else
         {
-            y = RAND_RANGE((int)minVelocity.y, (int)maxVelocity.y);
+            y = RAND_RANGE((int)m_minVelocity.y, (int)m_maxVelocity.y);
         }
 
-        if (minVelocity.z == maxVelocity.z && minVelocity.z == 0)
+        if (m_minVelocity.z == m_maxVelocity.z && m_minVelocity.z == 0)
         {
             z = 0;
         }
         else
         {
-            z = RAND_RANGE((int)minVelocity.z, (int)maxVelocity.z);
+            z = RAND_RANGE((int)m_minVelocity.z, (int)m_maxVelocity.z);
         }
 
         particle->setVelocity(glm::vec3(x, y, z));
@@ -262,157 +262,157 @@ void Emitter::spawnParticle()
     }
 
     // scale
-    if (randomScale)
+    if (m_randomScale)
     {
         int scale;
 
-        if (minScale == maxScale && maxScale == 0)
+        if (m_minScale == m_maxScale && m_maxScale == 0)
         {
             scale = 0;
         }
         else
         {
-            scale = RAND_RANGE(minScale, maxScale);
+            scale = RAND_RANGE(m_minScale, m_maxScale);
         }
 
         particle->setScale(glm::vec3(scale, scale, scale));
     }
     else
     {
-        particle->setScale(glm::vec3(scale, scale, scale));
+        particle->setScale(glm::vec3(m_scale, m_scale, m_scale));
     }
 
     // particle lifetime
-    if (randomLife)
+    if (m_randomLife)
     {
-        if (minLife == maxLife && minLife == 0)
+        if (m_minLife == m_maxLife && m_minLife == 0)
         {
-            lifetime = 0;
+            m_lifetime = 0;
         }
         else
         {
-            lifetime = static_cast<float>(RAND_RANGE(minLife, maxLife));
+            m_lifetime = static_cast<float>(RAND_RANGE(m_minLife, m_maxLife));
         }
 
-        particle->setLife(lifetime);
+        particle->setLife(m_lifetime);
     }
     else
     {
-        particle->setLife(lifetime);
+        particle->setLife(m_lifetime);
     }
 
     // particle fade
-    if (randomFade)
+    if (m_randomFade)
     {
-        if (minFade == maxFade && minFade == 0)
+        if (m_minFade == m_maxFade && m_minFade == 0)
         {
-            fade = 0;
+            m_fade = 0;
         }
         else
         {
-            fade = RAND_RANGE(minFade, maxFade);
+            m_fade = RAND_RANGE(m_minFade, m_maxFade);
         }
 
-        particle->setFade(static_cast<float>(fade));
+        particle->setFade(static_cast<float>(m_fade));
     }
     else
     {
-        particle->setFade(static_cast<float>(fade));
+        particle->setFade(static_cast<float>(m_fade));
     }
 }
 
-void Emitter::_addToActive(Particle *particle)
+void Emitter::addToActive(Particle &particle)
 {
-    if (activeListHead == NULL) // check for first insertion
+    if (m_pActiveListHead == NULL) // check for first insertion
     {
-        activeListTail = particle;
-        activeListHead = particle;
+        m_pActiveListTail = &particle;
+        m_pActiveListHead = &particle;
     }
     else
     {
-        particle->next = activeListHead;
-        particle->prev = NULL;
-        activeListHead->prev = particle;
-        activeListHead = particle; // update head
+        particle.m_next = m_pActiveListHead;
+        particle.m_prev = NULL;
+        m_pActiveListHead->m_prev = &particle;
+        m_pActiveListHead = &particle; // update head
     }
-    numberOfActiveParticles++;
+    m_numberOfActiveParticles++;
 }
 
 /**
  * used when a particle has expired
  * removes particle from active list and places it in free list
  * */
-void Emitter::particleKilled(Particle *particle)
+void Emitter::particleKilled(Particle &particle)
 {
     removeFromActive(particle);
-    _addToFree(particle);
-    particle->resetTimeAlive();
+    addToFree(particle);
+    particle.resetTimeAlive();
 }
 
 Particle *Emitter::getFreeParticle()
 {
     // if free list is emtpy
-    if (freeListHead == NULL)
+    if (m_pFreeListHead == NULL)
     {
-        particleKilled(activeListTail); // kill oldest particle and put it in free list
+        particleKilled(*m_pActiveListTail); // kill oldest particle and put it in free list
     }
 
-    Particle *p = freeListHead;
+    Particle *p = m_pFreeListHead;
 
-    if (freeListHead->next != NULL)
+    if (m_pFreeListHead->m_next != NULL)
     {
-        freeListHead->next->prev = NULL;
-        freeListHead = freeListHead->next;
+        m_pFreeListHead->m_next->m_prev = NULL;
+        m_pFreeListHead = m_pFreeListHead->m_next;
     }
     else
     {
-        freeListHead->next = NULL;
-        freeListHead->prev = NULL;
-        freeListHead = NULL;
+        m_pFreeListHead->m_next = NULL;
+        m_pFreeListHead->m_prev = NULL;
+        m_pFreeListHead = NULL;
     }
 
-    p->prev = NULL;
-    p->next = NULL;
+    p->m_prev = NULL;
+    p->m_next = NULL;
 
     return p;
 }
 
-void Emitter::removeFromActive(Particle *particle)
+void Emitter::removeFromActive(Particle &particle)
 {
-    if (activeListTail == particle)
+    if (m_pActiveListTail == &particle)
     {
-        if (activeListTail != activeListHead) // last particle in the list
+        if (m_pActiveListTail != m_pActiveListHead) // last particle in the list
         {
-            activeListTail = activeListTail->prev;
+            m_pActiveListTail = m_pActiveListTail->m_prev;
         }
         else // only particle in the list
         {
-            activeListHead = NULL;
+            m_pActiveListHead = NULL;
             ;
-            activeListTail = NULL;
+            m_pActiveListTail = NULL;
         }
     }
-    else if (activeListHead == particle)
+    else if (m_pActiveListHead == &particle)
     {
-        if (particle->next)
+        if (particle.m_next)
         {
-            activeListHead = particle->next;
+            m_pActiveListHead = particle.m_next;
         }
         else
         {
-            activeListHead = NULL;
+            m_pActiveListHead = NULL;
         }
     }
     else
     {
-        particle->next->prev = particle->prev;
-        particle->prev->next = particle->next;
+        particle.m_next->m_prev = particle.m_prev;
+        particle.m_prev->m_next = particle.m_next;
     }
 
-    particle->next = NULL;
-    particle->prev = NULL;
+    particle.m_next = NULL;
+    particle.m_prev = NULL;
 
-    numberOfActiveParticles--;
+    m_numberOfActiveParticles--;
 }
 
 /**
@@ -421,29 +421,29 @@ void Emitter::removeFromActive(Particle *particle)
  * applies all affectors
  * @param viewMatrix the view matrix of the camera to construct billboard from
  * */
-void Emitter::_updateParticles(float dt, const glm::mat4 &viewMatrix)
+void Emitter::updateParticles(float dt, const glm::mat4 &viewMatrix)
 {
-    Particle *particle = activeListHead;
+    Particle *particle = m_pActiveListHead;
 
     int j = 0;
-    for (int i = 0; i < numberOfActiveParticles; i++)
+    for (int i = 0; i < m_numberOfActiveParticles; i++)
     {
         if (particle->getTimeAlive() >= particle->getLife())
         {
             Particle *p = particle; // temp variable
 
             // update current particle before killing it
-            if (particle->next)
+            if (particle->m_next)
             {
-                particle = particle->next;
+                particle = particle->m_next;
             }
 
-            particleKilled(p);
+            particleKilled(*p);
         }
 
-        for (const std::unique_ptr<Affector> &affector : affectors)
+        for (const std::unique_ptr<Affector> &affector : m_affectors)
         {
-            affector->Apply(dt, particle);
+            affector->apply(dt, *particle);
         }
 
         particle->update(dt, viewMatrix);
@@ -452,11 +452,11 @@ void Emitter::_updateParticles(float dt, const glm::mat4 &viewMatrix)
         int k = j + 6;
         while (j < k)
         {
-            vertices[j] = particle->getVertices()[j % 6];
+            m_vertices[j] = particle->getVertices()[j % 6];
             j++;
         }
 
-        particle = particle->next;
+        particle = particle->m_next;
     }
 }
 
@@ -469,44 +469,44 @@ void Emitter::update(float dt, const glm::mat4 &viewMatrix)
 {
     int numOfSpawns = 0;
 
-    if (mode == Continuous)
+    if (m_mode == kContinuous)
     {
-        if (randomBirthRate)
+        if (m_randomBirthRate)
         {
-            birthRate = RAND_RANGE(minBirthRate, maxBirthRate);
+            m_birthRate = RAND_RANGE(m_minBirthRate, m_maxBirthRate);
         }
 
-        toSpawnAccumulator += birthRate * dt;
-        numOfSpawns = int(toSpawnAccumulator);
-        toSpawnAccumulator -= numOfSpawns;
+        m_toSpawnAccumulator += m_birthRate * dt;
+        numOfSpawns = int(m_toSpawnAccumulator);
+        m_toSpawnAccumulator -= numOfSpawns;
     }
-    else if (mode == Burst)
+    else if (m_mode == kBurst)
     {
-        timeToBurst -= dt;
+        m_timeToBurst -= dt;
 
-        if (timeToBurst <= 0)
+        if (m_timeToBurst <= 0)
         {
-            if (randomBurstSpawn)
+            if (m_randomBurstSpawn)
             {
-                numOfSpawns = RAND_RANGE(minBurstSpawn, maxBurstSpawn);
+                numOfSpawns = RAND_RANGE(m_minBurstSpawn, m_maxBurstSpawn);
             }
             else
             {
-                numOfSpawns = burstSpawns;
+                numOfSpawns = m_burstSpawns;
             }
 
-            if (repeatBurst)
+            if (m_repeatBurst)
             {
-                this->_calcBurstTime();
+                this->calcBurstTime();
             }
             else
             {
-                timeToBurst = 9999; // infinity
+                m_timeToBurst = 9999; // infinity
             }
         }
     }
 
-    if (duration >= 0 || duration == -1)
+    if (m_duration >= 0 || m_duration == -1)
     {
         for (int i = 0; i < numOfSpawns; i++)
         {
@@ -515,27 +515,27 @@ void Emitter::update(float dt, const glm::mat4 &viewMatrix)
     }
 
     // update remaining life of the emitter
-    if (duration != -1)
+    if (m_duration != -1)
     {
-        duration -= dt;
+        m_duration -= dt;
     }
 
     // update vertices, check lifetime, apply affectors
-    this->_updateParticles(dt, viewMatrix);
+    this->updateParticles(dt, viewMatrix);
 
     // update vertex buffer
-    vertBuffer->Write(vertices.data(), sizeof(Vertex) * 6 * numberOfActiveParticles);
+    m_pVertBuffer->Write(m_vertices.data(), sizeof(Vertex) * 6 * m_numberOfActiveParticles);
 }
 
-void Emitter::_calcBurstTime()
+void Emitter::calcBurstTime()
 {
-    if (randomBurstTime)
+    if (m_randomBurstTime)
     {
-        timeToBurst = static_cast<float>(RAND_RANGE(minBurstTime, maxBurstTime));
+        m_timeToBurst = static_cast<float>(RAND_RANGE(m_minBurstTime, m_maxBurstTime));
     }
     else
     {
-        timeToBurst = burstTime;
+        m_timeToBurst = m_burstTime;
     }
 }
 
@@ -546,19 +546,19 @@ void Emitter::_calcBurstTime()
  */
 void Emitter::render(const glm::mat4 &viewMatrix, const glm::mat4 &projMatrix)
 {
-    glm::mat4 worldMatrix = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(emitterRot.x), glm::vec3(1.0f, 0.0f, 0.0f));
-    worldMatrix = worldMatrix * glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(emitterRot.y), glm::vec3(0.0f, 1.0f, 0.0f));
-    worldMatrix = worldMatrix * glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(emitterRot.z), glm::vec3(0.0f, 0.0f, 1.0f));
-    worldMatrix = worldMatrix * glm::translate(emitterPos);
+    glm::mat4 worldMatrix = glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_emitterRot.x), glm::vec3(1.0f, 0.0f, 0.0f));
+    worldMatrix = worldMatrix * glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_emitterRot.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    worldMatrix = worldMatrix * glm::rotate(glm::mat4(1.0f), DEG_TO_RAD(m_emitterRot.z), glm::vec3(0.0f, 0.0f, 1.0f));
+    worldMatrix = worldMatrix * glm::translate(m_emitterPos);
 
-    decl->Bind();
+    m_pDecl->Bind();
 
-    material->SetUniform("projection", projMatrix);
-    material->SetUniform("view", viewMatrix);
-    material->SetUniform("world", worldMatrix);
-    material->Apply();
+    m_pMaterial->SetUniform("projection", projMatrix);
+    m_pMaterial->SetUniform("view", viewMatrix);
+    m_pMaterial->SetUniform("world", worldMatrix);
+    m_pMaterial->Apply();
 
-    glDrawArrays(GL_TRIANGLES, 0, 6 * numberOfActiveParticles);
+    glDrawArrays(GL_TRIANGLES, 0, 6 * m_numberOfActiveParticles);
 }
 
 /**
@@ -592,99 +592,99 @@ void Emitter::loadXML(const std::string &file)
 
         TiXmlElement *element = childNode->ToElement();
 
-        matName = element->Attribute("matName");
-        texture = element->Attribute("texture");
+        m_matName = element->Attribute("matName");
+        m_texture = element->Attribute("texture");
         blendMode = element->Attribute("blending");
 
-        element->QueryIntAttribute("num_particles", &NUMPARTICLES);
-        element->QueryFloatAttribute("duration", &duration);
+        element->QueryIntAttribute("num_particles", &m_numParticles);
+        element->QueryFloatAttribute("duration", &m_duration);
         type = element->Attribute("type");
         spawnMode = element->Attribute("mode");
 
-        element->QueryFloatAttribute("rotationX", &emitterRot.x);
-        element->QueryFloatAttribute("rotationY", &emitterRot.y);
-        element->QueryFloatAttribute("rotationZ", &emitterRot.z);
+        element->QueryFloatAttribute("rotationX", &m_emitterRot.x);
+        element->QueryFloatAttribute("rotationY", &m_emitterRot.y);
+        element->QueryFloatAttribute("rotationZ", &m_emitterRot.z);
 
         if (strcmp(blendMode, "additive") == 0)
         {
-            blending = Additive;
+            m_blending = kAdditive;
         }
         else if (strcmp(blendMode, "fade") == 0)
         {
-            blending = Fade;
+            m_blending = kFade;
         }
         else
         {
-            blending = None;
+            m_blending = kNone;
         }
 
         if (strcmp(spawnMode, "continuous") == 0)
         {
-            mode = Continuous;
+            m_mode = kContinuous;
 
-            element->QueryBoolAttribute("randomBirthRate", &randomBirthRate);
+            element->QueryBoolAttribute("randomBirthRate", &m_randomBirthRate);
 
-            if (randomBirthRate)
+            if (m_randomBirthRate)
             {
-                element->QueryIntAttribute("minBirthRate", &minBirthRate);
-                element->QueryIntAttribute("maxBirthRate", &maxBirthRate);
+                element->QueryIntAttribute("minBirthRate", &m_minBirthRate);
+                element->QueryIntAttribute("maxBirthRate", &m_maxBirthRate);
             }
             else
             {
-                element->QueryIntAttribute("birthrate", &birthRate);
+                element->QueryIntAttribute("birthrate", &m_birthRate);
             }
         }
         else
         {
-            mode = Burst;
+            m_mode = kBurst;
 
-            element->QueryBoolAttribute("randomBurstSpawn", &randomBurstSpawn);
+            element->QueryBoolAttribute("randomBurstSpawn", &m_randomBurstSpawn);
 
-            if (randomBurstSpawn)
+            if (m_randomBurstSpawn)
             {
-                element->QueryIntAttribute("minBurstSpawn", &minBurstSpawn);
-                element->QueryIntAttribute("maxBurstSpawn", &maxBurstSpawn);
+                element->QueryIntAttribute("minBurstSpawn", &m_minBurstSpawn);
+                element->QueryIntAttribute("maxBurstSpawn", &m_maxBurstSpawn);
             }
             else
             {
-                element->QueryIntAttribute("burstSpawns", &burstSpawns);
+                element->QueryIntAttribute("burstSpawns", &m_burstSpawns);
             }
 
-            element->QueryBoolAttribute("repeatBurst", &repeatBurst);
+            element->QueryBoolAttribute("repeatBurst", &m_repeatBurst);
 
-            element->QueryBoolAttribute("randomBurstTime", &randomBurstTime);
+            element->QueryBoolAttribute("randomBurstTime", &m_randomBurstTime);
 
-            if (randomBurstTime)
+            if (m_randomBurstTime)
             {
-                element->QueryIntAttribute("minBurstTime", &minBurstTime);
-                element->QueryIntAttribute("maxBurstTime", &maxBurstTime);
+                element->QueryIntAttribute("minBurstTime", &m_minBurstTime);
+                element->QueryIntAttribute("maxBurstTime", &m_maxBurstTime);
             }
             else
             {
-                element->QueryFloatAttribute("burstTime", &burstTime);
+                element->QueryFloatAttribute("burstTime", &m_burstTime);
             }
         }
 
         if (strcmp(type, "point") == 0)
         {
-            emitterType = Point;
+            m_emitterType = kPoint;
         }
         else if (strcmp(type, "box") == 0)
         {
-            emitterType = Box;
-            element->QueryFloatAttribute("width", &boxX);
-            element->QueryFloatAttribute("height", &boxY);
-            element->QueryFloatAttribute("depth", &boxZ);
+            m_emitterType = kBox;
+            element->QueryFloatAttribute("width", &m_boxX);
+            element->QueryFloatAttribute("height", &m_boxY);
+            element->QueryFloatAttribute("depth", &m_boxZ);
         }
         else if (strcmp(type, "circleEdge") == 0)
         {
-            emitterType = CircleEdge;
-            element->QueryFloatAttribute("radius", &radius);
+            m_emitterType = kCircleEdge;
+            element->QueryFloatAttribute("radius", &m_radius);
         }
         else
         {
-            emitterType = Sphere;
-            element->QueryFloatAttribute("radius", &radius);
+            m_emitterType = kSphere;
+            element->QueryFloatAttribute("radius", &m_radius);
         }
     }
 
@@ -703,31 +703,31 @@ void Emitter::loadXML(const std::string &file)
 
             if (strcmp(type, "random") == 0)
             {
-                randomVelocity = true;
+                m_randomVelocity = true;
 
                 // min
-                element->QueryFloatAttribute("minX", &minVelocity.x);
-                element->QueryFloatAttribute("minY", &minVelocity.y);
-                element->QueryFloatAttribute("minZ", &minVelocity.z);
+                element->QueryFloatAttribute("minX", &m_minVelocity.x);
+                element->QueryFloatAttribute("minY", &m_minVelocity.y);
+                element->QueryFloatAttribute("minZ", &m_minVelocity.z);
                 // max
-                element->QueryFloatAttribute("maxX", &maxVelocity.x);
-                element->QueryFloatAttribute("maxY", &maxVelocity.y);
-                element->QueryFloatAttribute("maxZ", &maxVelocity.z);
+                element->QueryFloatAttribute("maxX", &m_maxVelocity.x);
+                element->QueryFloatAttribute("maxY", &m_maxVelocity.y);
+                element->QueryFloatAttribute("maxZ", &m_maxVelocity.z);
             }
             else
             {
-                randomVelocity = false;
-                element->QueryFloatAttribute("x", &velocity.x);
-                element->QueryFloatAttribute("y", &velocity.y);
-                element->QueryFloatAttribute("z", &velocity.z);
+                m_randomVelocity = false;
+                element->QueryFloatAttribute("x", &m_velocity.x);
+                element->QueryFloatAttribute("y", &m_velocity.y);
+                element->QueryFloatAttribute("z", &m_velocity.z);
             }
         }
         //rotation
         else if (strcmp(name, "rotation") == 0)
         {
-            element->QueryFloatAttribute("x", &particleRot.x);
-            element->QueryFloatAttribute("y", &particleRot.y);
-            element->QueryFloatAttribute("z", &particleRot.z);
+            element->QueryFloatAttribute("x", &m_particleRot.x);
+            element->QueryFloatAttribute("y", &m_particleRot.y);
+            element->QueryFloatAttribute("z", &m_particleRot.z);
         }
         // color
         else if (strcmp(name, "color") == 0)
@@ -737,36 +737,36 @@ void Emitter::loadXML(const std::string &file)
             // rgb components can have different individual min and max values
             if (strcmp(type, "randomRGB") == 0)
             {
-                randomColor = true;
+                m_randomColor = true;
 
                 // min
-                element->QueryFloatAttribute("minR", &minColor.r);
-                element->QueryFloatAttribute("minG", &minColor.g);
-                element->QueryFloatAttribute("minB", &minColor.b);
+                element->QueryFloatAttribute("minR", &m_minColor.r);
+                element->QueryFloatAttribute("minG", &m_minColor.g);
+                element->QueryFloatAttribute("minB", &m_minColor.b);
                 // max
-                element->QueryFloatAttribute("maxR", &maxColor.r);
-                element->QueryFloatAttribute("maxG", &maxColor.g);
-                element->QueryFloatAttribute("maxB", &maxColor.b);
+                element->QueryFloatAttribute("maxR", &m_maxColor.r);
+                element->QueryFloatAttribute("maxG", &m_maxColor.g);
+                element->QueryFloatAttribute("maxB", &m_maxColor.b);
             }
             else if (strcmp(type, "random") == 0) // rgb components have the same min and max values
             {
-                randomColor = true;
+                m_randomColor = true;
 
                 // min
-                element->QueryFloatAttribute("min", &minColor.r);
-                element->QueryFloatAttribute("min", &minColor.g);
-                element->QueryFloatAttribute("min", &minColor.b);
+                element->QueryFloatAttribute("min", &m_minColor.r);
+                element->QueryFloatAttribute("min", &m_minColor.g);
+                element->QueryFloatAttribute("min", &m_minColor.b);
                 // max
-                element->QueryFloatAttribute("max", &maxColor.r);
-                element->QueryFloatAttribute("max", &maxColor.g);
-                element->QueryFloatAttribute("max", &maxColor.b);
+                element->QueryFloatAttribute("max", &m_maxColor.r);
+                element->QueryFloatAttribute("max", &m_maxColor.g);
+                element->QueryFloatAttribute("max", &m_maxColor.b);
             }
             else
             {
-                randomColor = false;
-                element->QueryFloatAttribute("valueR", &color.r);
-                element->QueryFloatAttribute("valueG", &color.g);
-                element->QueryFloatAttribute("valueB", &color.b);
+                m_randomColor = false;
+                element->QueryFloatAttribute("valueR", &m_color.r);
+                element->QueryFloatAttribute("valueG", &m_color.g);
+                element->QueryFloatAttribute("valueB", &m_color.b);
             }
         }
         // scale
@@ -776,17 +776,17 @@ void Emitter::loadXML(const std::string &file)
 
             if (strcmp(type, "random") == 0)
             {
-                randomScale = true;
+                m_randomScale = true;
 
                 // min
-                element->QueryIntAttribute("min", &minScale);
+                element->QueryIntAttribute("min", &m_minScale);
                 // max
-                element->QueryIntAttribute("max", &maxScale);
+                element->QueryIntAttribute("max", &m_maxScale);
             }
             else
             {
-                randomScale = false;
-                element->QueryIntAttribute("value", &scale);
+                m_randomScale = false;
+                element->QueryIntAttribute("value", &m_scale);
             }
         }
         // lifetime
@@ -796,17 +796,17 @@ void Emitter::loadXML(const std::string &file)
 
             if (strcmp(type, "random") == 0)
             {
-                randomLife = true;
+                m_randomLife = true;
 
                 // min
-                element->QueryIntAttribute("min", &minLife);
+                element->QueryIntAttribute("min", &m_minLife);
                 // max
-                element->QueryIntAttribute("max", &maxLife);
+                element->QueryIntAttribute("max", &m_maxLife);
             }
             else
             {
-                randomLife = false;
-                element->QueryFloatAttribute("value", &lifetime);
+                m_randomLife = false;
+                element->QueryFloatAttribute("value", &m_lifetime);
             }
         }
         // fade
@@ -816,14 +816,14 @@ void Emitter::loadXML(const std::string &file)
 
             if (strcmp(type, "random") == 0)
             {
-                randomFade = true;
-                element->QueryIntAttribute("min", &minFade);
-                element->QueryIntAttribute("max", &maxFade);
+                m_randomFade = true;
+                element->QueryIntAttribute("min", &m_minFade);
+                element->QueryIntAttribute("max", &m_maxFade);
             }
             else
             {
-                randomFade = false;
-                element->QueryIntAttribute("value", &fade);
+                m_randomFade = false;
+                element->QueryIntAttribute("value", &m_fade);
             }
         }
 
@@ -865,7 +865,7 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("endValue", &endValue);
 
-            affectors.push_back(std::make_unique<ScaleAffector>(startValue, endValue));
+            m_affectors.push_back(std::make_unique<ScaleAffector>(startValue, endValue));
         }
 
         else if (strcmp(type, "addVelocity") == 0)
@@ -887,7 +887,7 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("z", &z);
 
-            affectors.push_back(std::make_unique<AddVelocityAffector>(x, y, z));
+            m_affectors.push_back(std::make_unique<AddVelocityAffector>(x, y, z));
         }
 
         else
@@ -904,7 +904,7 @@ void Emitter::loadXML(const std::string &file)
 
             element->QueryFloatAttribute("endValue", &endValue);
 
-            affectors.push_back(std::make_unique<FadeAffector>(
+            m_affectors.push_back(std::make_unique<FadeAffector>(
                 static_cast<unsigned char>(startValue),
                 static_cast<unsigned char>(endValue)));
         }
