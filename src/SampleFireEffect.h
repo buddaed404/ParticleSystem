@@ -14,7 +14,7 @@
 class SampleFireEffectRunner: public Sample
 {
 public:
-    SampleFireEffectRunner(wolf::App* pApp) : Sample(pApp,"Plane") {}
+    explicit SampleFireEffectRunner(wolf::App &app) : Sample(app, "Plane") {}
     ~SampleFireEffectRunner() = default;
 
     void init() override;
@@ -22,7 +22,7 @@ public:
     void render(int width, int height) override;
 
 private:
-    std::unique_ptr<Camera> camera;
-    Emitter* emitter = nullptr;
-    std::unique_ptr<Effect> effect;
+    std::unique_ptr<Camera> m_pCamera;
+    Emitter* m_pEmitter = nullptr;
+    std::unique_ptr<Effect> m_pEffect;
 };

@@ -8,9 +8,9 @@
 /** @brief Stores a particle vertex position, color, and texture coordinates. */
 struct Vertex
 {
-    float x, y, z;
-    unsigned char r = 255, g = 255, b = 255, a = 255;
-    float u, v;
+    float m_x, m_y, m_z;
+    unsigned char m_r = 255, m_g = 255, m_b = 255, m_a = 255;
+    float m_u, m_v;
 
 
     Vertex()
@@ -19,15 +19,15 @@ struct Vertex
 
     Vertex(float inX, float inY, float inZ, unsigned char inR, unsigned char inG, unsigned char inB, unsigned char inA, float inU, float inV)
     {
-        x = inX;
-        y = inY;
-        z = inZ;
-        r = inR;
-        g = inG;
-        b = inB;
-        a = inA;
-        u = inU;
-        v = inV;
+        m_x = inX;
+        m_y = inY;
+        m_z = inZ;
+        m_r = inR;
+        m_g = inG;
+        m_b = inB;
+        m_a = inA;
+        m_u = inU;
+        m_v = inV;
     }
 };
 
@@ -63,14 +63,14 @@ public:
     Vertex *getVertices();
 
     //linked list references
-    Particle *prev = nullptr;
-    Particle *next = nullptr;
+    Particle *m_prev = nullptr;
+    Particle *m_next = nullptr;
 
 private:
-    void _calcVertices(const glm::mat4 &);
+    void calcVertices(const glm::mat4 &);
 
     // object space vertices before transformations
-    Vertex vertices[6] = {
+    Vertex m_vertices[6] = {
         {-.01f, -.01f, 0.0f, 1, 0, 0, 1, 0.0f, 0.0f}, // bottom left
         {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f},  // top left
         {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
@@ -80,7 +80,7 @@ private:
     };
 
     // object space vertices after transformations
-    Vertex finalVertices[6] = {
+    Vertex m_finalVertices[6] = {
         {-.01f, -.01f, 0.0f, 1, 0, 0, 1, 0.0f, 0.0f}, // bottom left
         {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f},  // top left
         {.01f, -.01f, 0.0f, 1, 0, 0, 1, 1.0f, 0.0f},  // bottom right
@@ -89,13 +89,13 @@ private:
         {-.01f, .01f, 0.0f, 1, 0, 0, 1, 0.0f, 1.0f}   // top left
     };
 
-    glm::vec3 pos = glm::vec3(0, 0, 0);
-    glm::vec3 rotation = glm::vec3(0, 0, 0);
-    glm::vec3 scale = glm::vec3(10, 10, 10);
-    glm::vec3 color = glm::vec3(1, 0, 0);
-    glm::vec3 velocity = glm::vec3(0, 0, 0);
+    glm::vec3 m_pos = glm::vec3(0, 0, 0);
+    glm::vec3 m_rotation = glm::vec3(0, 0, 0);
+    glm::vec3 m_scale = glm::vec3(10, 10, 10);
+    glm::vec3 m_color = glm::vec3(1, 0, 0);
+    glm::vec3 m_velocity = glm::vec3(0, 0, 0);
 
-    float life = 5.0f;
-    float timeAlive = 0.0f;
-    float fade = 1.0f;
+    float m_life = 5.0f;
+    float m_timeAlive = 0.0f;
+    float m_fade = 1.0f;
 };

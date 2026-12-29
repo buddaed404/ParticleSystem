@@ -8,7 +8,7 @@
  */
 AddVelocityAffector::AddVelocityAffector(float x, float y, float z)
 {
-    velocityOffset = glm::vec3(x,y,z);
+    m_velocityOffset = glm::vec3(x,y,z);
 }
 
 /**
@@ -16,9 +16,9 @@ AddVelocityAffector::AddVelocityAffector(float x, float y, float z)
  * @param[in] dt Elapsed time in seconds.
  * @param[in,out] p Particle whose velocity is updated.
  */
-void AddVelocityAffector::Apply(float dt, Particle *p)
+void AddVelocityAffector::apply(float dt, Particle &particle)
 {
-    glm::vec3 velocity = p->getVelocity();
-    velocity += velocityOffset*dt;
-    p->setVelocity(velocity);
+    glm::vec3 velocity = particle.getVelocity();
+    velocity += m_velocityOffset*dt;
+    particle.setVelocity(velocity);
 }

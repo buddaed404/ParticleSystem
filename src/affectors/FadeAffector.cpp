@@ -7,8 +7,8 @@
  */
 FadeAffector::FadeAffector(unsigned char inStartFade, unsigned char inEndFade)
 {
-    startFade = inStartFade;
-    endFade = inEndFade;
+    m_startFade = inStartFade;
+    m_endFade = inEndFade;
 }
 
 /**
@@ -16,18 +16,18 @@ FadeAffector::FadeAffector(unsigned char inStartFade, unsigned char inEndFade)
  * @param[in] dt Unused elapsed-time parameter.
  * @param[in,out] p Particle whose fade is updated.
  */
-void FadeAffector::Apply(float dt, Particle *p)
+void FadeAffector::apply(float dt, Particle &particle)
 {
-    float currentFade = static_cast<float>(p->getFade());
-    float timeAlive = p->getTimeAlive();
-    float fadeDiff = static_cast<float>(endFade) - static_cast<float>(startFade);
+    float currentFade = static_cast<float>(particle.getFade());
+    float timeAlive = particle.getTimeAlive();
+    float fadeDiff = static_cast<float>(m_endFade) - static_cast<float>(m_startFade);
 
-    currentFade = startFade + (fadeDiff * (timeAlive / p->getLife()));
+    currentFade = m_startFade + (fadeDiff * (timeAlive / particle.getLife()));
 
     if (currentFade < 0)
     {
         currentFade = 0;
     }
 
-    p->setFade(currentFade);
+    particle.setFade(currentFade);
 }

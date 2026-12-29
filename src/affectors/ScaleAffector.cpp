@@ -7,8 +7,8 @@
  */
 ScaleAffector::ScaleAffector(float inStartSize, float inEndSize)
 {
-    endSize = inEndSize;
-    startSize = inStartSize;
+    m_endSize = inEndSize;
+    m_startSize = inStartSize;
 }
 
 /**
@@ -16,13 +16,13 @@ ScaleAffector::ScaleAffector(float inStartSize, float inEndSize)
  * @param[in] dt Unused elapsed-time parameter.
  * @param[in,out] p Particle whose scale is updated.
  */
-void ScaleAffector::Apply(float dt, Particle *p)
+void ScaleAffector::apply(float dt, Particle &particle)
 {
-    float timeAlive = p->getTimeAlive();
+    float timeAlive = particle.getTimeAlive();
     float currentSize = 0;
-    float sizeDiff = endSize - startSize;
+    float sizeDiff = m_endSize - m_startSize;
 
-    currentSize = startSize + sizeDiff * (timeAlive / p->getLife());
+    currentSize = m_startSize + sizeDiff * (timeAlive / particle.getLife());
 
-    p->setScale(glm::vec3(currentSize, currentSize, currentSize));
+    particle.setScale(glm::vec3(currentSize, currentSize, currentSize));
 }

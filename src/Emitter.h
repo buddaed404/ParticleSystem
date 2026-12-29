@@ -15,32 +15,32 @@
 /** @brief Describes whether particles spawn continuously or in bursts. */
 enum EmissionMode
 {
-    Continuous,
-    Burst
+    kContinuous,
+    kBurst
 };
 
 /** @brief Defines the shape used to spawn particles. */
-enum Type
+enum EmitterType
 {
-    Point,
-    Sphere,
-    CircleEdge, //spawns particles on the edge of the circle and leaves middle empty
-    Box
+    kPoint,
+    kSphere,
+    kCircleEdge, //spawns particles on the edge of the circle and leaves middle empty
+    kBox
 };
 
 /** @brief Defines the particle rendering blend mode. */
 enum BlendMode
 {
-    Additive,
-    Fade,
-    None
+    kAdditive,
+    kFade,
+    kNone
 };
 
 /** @brief Loads, updates, renders, and manages a particle emitter. */
 class Emitter
 {
 public:
-    Emitter(const std::string &);
+    explicit Emitter(const std::string &);
     ~Emitter() = default;
 
     void init();
@@ -53,77 +53,77 @@ public:
     void setParticlePos(const glm::vec3 &);
 
     void spawnParticle();
-    void particleKilled(Particle *);
-    void removeFromActive(Particle *);
+    void particleKilled(Particle &);
+    void removeFromActive(Particle &);
     Particle *getFreeParticle();
 
 private:
-    void _addToFree(Particle *);
-    void _addToActive(Particle *);
-    void _calcBurstTime();
-    void _updateParticles(float, const glm::mat4 &);
+    void addToFree(Particle &);
+    void addToActive(Particle &);
+    void calcBurstTime();
+    void updateParticles(float, const glm::mat4 &);
 
-    EmissionMode mode = Continuous;
-    Type emitterType = Point;
-    std::vector<Particle> pParticles;
+    EmissionMode m_mode = kContinuous;
+    EmitterType m_emitterType = kPoint;
+    std::vector<Particle> m_particles;
 
-    Particle *freeListHead = NULL;
-    Particle *activeListHead = NULL;
-    Particle *activeListTail = NULL;
-    std::vector<std::unique_ptr<Affector>> affectors;
-    glm::mat4 transform;
+    Particle *m_pFreeListHead = NULL;
+    Particle *m_pActiveListHead = NULL;
+    Particle *m_pActiveListTail = NULL;
+    std::vector<std::unique_ptr<Affector>> m_affectors;
+    glm::mat4 m_transform;
 
     //particle initial properties
-    glm::vec3 particlePos = glm::vec3(0, 0, 0);
-    glm::vec3 particleRot = glm::vec3(0, 0, 0);
-    glm::vec3 color = glm::vec3(1, 0, 0);
-    glm::vec3 velocity = glm::vec3(0, 0, 0);
+    glm::vec3 m_particlePos = glm::vec3(0, 0, 0);
+    glm::vec3 m_particleRot = glm::vec3(0, 0, 0);
+    glm::vec3 m_color = glm::vec3(1, 0, 0);
+    glm::vec3 m_velocity = glm::vec3(0, 0, 0);
 
     //emitter properties
-    glm::vec3 emitterPos = glm::vec3(0,0,0);
-    glm::vec3 emitterRot = glm::vec3(0,0,0);
+    glm::vec3 m_emitterPos = glm::vec3(0,0,0);
+    glm::vec3 m_emitterRot = glm::vec3(0,0,0);
 
-    std::vector<Vertex> vertices;
+    std::vector<Vertex> m_vertices;
     
-    std::string matName, texture;
+    std::string m_matName, m_texture;
 
-    int NUMPARTICLES = 0;
-    int numberOfActiveParticles = 0;
-    float duration; // -1 is infinite
+    int m_numParticles = 0;
+    int m_numberOfActiveParticles = 0;
+    float m_duration; // -1 is infinite
 
-    bool randomColor = false, randomVelocity = false, randomScale = false, randomLife = false, randomFade = false; // randomization
+    bool m_randomColor = false, m_randomVelocity = false, m_randomScale = false, m_randomLife = false, m_randomFade = false; // randomization
     
-    glm::vec3 minVelocity, maxVelocity;                           
-    int scale = 0, minScale = 0, maxScale = 0;                         
-    glm::vec3 minColor, maxColor;
-    float lifetime = 0.0f;
-    int minLife = 0, maxLife = 0;
-    int fade = 0, minFade = 0, maxFade = 0;
+    glm::vec3 m_minVelocity, m_maxVelocity;
+    int m_scale = 0, m_minScale = 0, m_maxScale = 0;
+    glm::vec3 m_minColor, m_maxColor;
+    float m_lifetime = 0.0f;
+    int m_minLife = 0, m_maxLife = 0;
+    int m_fade = 0, m_minFade = 0, m_maxFade = 0;
 
     // blending
-    BlendMode blending = None;
+    BlendMode m_blending = kNone;
 
     // continouos mode varaibles
-    int birthRate = 0;
-    int minBirthRate = 0, maxBirthRate = 0;
-    float toSpawnAccumulator = 0;
-    bool randomBirthRate = false;
+    int m_birthRate = 0;
+    int m_minBirthRate = 0, m_maxBirthRate = 0;
+    float m_toSpawnAccumulator = 0;
+    bool m_randomBirthRate = false;
 
     // burst mode varaibles
-    float timeToBurst = 0.0f, burstTime = 0.0f;
-    int burstSpawns = 0;
-    int minBurstTime = 0, maxBurstTime = 0, minBurstSpawn = 0, maxBurstSpawn = 0;
-    bool randomBurstTime = false, randomBurstSpawn = false, repeatBurst = false;
+    float m_timeToBurst = 0.0f, m_burstTime = 0.0f;
+    int m_burstSpawns = 0;
+    int m_minBurstTime = 0, m_maxBurstTime = 0, m_minBurstSpawn = 0, m_maxBurstSpawn = 0;
+    bool m_randomBurstTime = false, m_randomBurstSpawn = false, m_repeatBurst = false;
 
     // box emitter varaibles
-    float boxX = 0.0f, boxY = 0.0f, boxZ = 0.0f;
+    float m_boxX = 0.0f, m_boxY = 0.0f, m_boxZ = 0.0f;
 
     // sphere emitter varaibles
-    float radius = 0.0f;
+    float m_radius = 0.0f;
 
     //wolf variables
-    std::unique_ptr<wolf::Texture, particle_rendering::detail::TextureDeleter> textureResource;
-    std::unique_ptr<wolf::Material, particle_rendering::detail::MaterialDeleter> material;
-    std::unique_ptr<wolf::VertexDeclaration> decl;
-    std::unique_ptr<wolf::VertexBuffer, particle_rendering::detail::BufferDeleter> vertBuffer;
+    std::unique_ptr<wolf::Texture, particle_rendering::detail::TextureDeleter> m_pTextureResource;
+    std::unique_ptr<wolf::Material, particle_rendering::detail::MaterialDeleter> m_pMaterial;
+    std::unique_ptr<wolf::VertexDeclaration> m_pDecl;
+    std::unique_ptr<wolf::VertexBuffer, particle_rendering::detail::BufferDeleter> m_pVertBuffer;
 };

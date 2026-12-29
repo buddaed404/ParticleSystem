@@ -25,7 +25,7 @@ class Effect
     void setPos(const glm::vec3&);
 
     private:
-    std::vector<std::unique_ptr<Emitter>> emitters;
-    glm::mat4 transform;
-    glm::vec3 pos;
+    std::vector<std::unique_ptr<Emitter>> m_emitters;
+    glm::mat4 m_transform;
+    glm::vec3 m_pos;
 };

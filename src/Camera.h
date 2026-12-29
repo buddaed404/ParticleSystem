@@ -9,7 +9,7 @@
 class Camera
 {
 public:
-    Camera(wolf::App *);
+    explicit Camera(wolf::App &);
     ~Camera() = default;
     void update(float const);
     glm::mat4 getViewMatrix() const;
@@ -27,26 +27,26 @@ public:
     glm::mat4 const getPersProjection(float const width, float const height);
     glm::vec3 const getFront();
     glm::vec3 const getCameraUp();
-    wolf::App* const getApp();
+    wolf::App &getApp();
 
 private:
-    wolf::App *app = nullptr;
+    wolf::App &m_app;
 
-    glm::mat4 persProjMatrix = glm::mat4(1);
+    glm::mat4 m_persProjMatrix = glm::mat4(1);
 
-    glm::vec3 cameraPos;
-    glm::vec3 cameraFront;
-    glm::vec3 cameraUp;
+    glm::vec3 m_cameraPos;
+    glm::vec3 m_cameraFront;
+    glm::vec3 m_cameraUp;
 
-    float fieldOfView = 45.0f;
-    float nearPlane = 0.1f;
-    float farPlane = 1000.0f;
-    float camx = 0.0f;
-    float camz = 0.0f;
-    bool firstMouse = true;
-    float yaw = -90.0f; // yaw is initialized to -90.0 degrees since a yaw of 0.0 results in a direction vector pointing to the right so we initially rotate a bit to the left.
-    float pitch = 0.0f;
-    float lastX = 0.0f;
-    float lastY = 0.0f;
-    float speedMultiplier = 15;
+    float m_fieldOfView = 45.0f;
+    float m_nearPlane = 0.1f;
+    float m_farPlane = 1000.0f;
+    float m_camx = 0.0f;
+    float m_camz = 0.0f;
+    bool m_firstMouse = true;
+    float m_yaw = -90.0f; // yaw is initialized to -90.0 degrees since a yaw of 0.0 results in a direction vector pointing to the right so we initially rotate a bit to the left.
+    float m_pitch = 0.0f;
+    float m_lastX = 0.0f;
+    float m_lastY = 0.0f;
+    float m_speedMultiplier = 15;
 };
