@@ -1,5 +1,6 @@
 #include "Particle.h"
 
+/** @brief Initializes particle state with default values. */
 Particle::Particle()
 {
     life = 5.0f;
@@ -161,11 +162,10 @@ glm::vec3 Particle::getPos() const
 }
 
 /**
- * updates particle position
- * updates vertices
- * @param dt delta time between each update cycle
- * @param viewMatrix the view matrix used to construct billboard
- * */
+ * @brief Advances the particle and updates its billboard vertices.
+ * @param[in] dt Elapsed time in seconds.
+ * @param[in] viewMatrix Camera view matrix for billboard orientation.
+ */
 void Particle::update(float dt, const glm::mat4 &viewMatrix)
 {
     timeAlive += dt;

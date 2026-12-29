@@ -1,6 +1,11 @@
 #pragma once
+/**
+ * @file
+ * @brief Base interface for particle behavior modifiers.
+ */
 #include "../Particle.h"
 
+/** @brief Applies a behavior change to particles over time. */
 class Affector
 {
     public:
@@ -8,5 +13,9 @@ class Affector
 
     virtual ~Affector() = default;
 
+    /**
+     * @brief Applies the affector to a particle.
+     * @param[in] dt Elapsed seconds.
+     */
     virtual void Apply(float dt, Particle*) = 0;
 };

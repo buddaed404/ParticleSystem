@@ -1,4 +1,8 @@
 #pragma once
+/**
+ * @file
+ * @brief XML-loaded effect containing one or more emitters.
+ */
 #include "tinyxml.h"
 #include "../wolf/wolf.h"
 #include "Emitter.h"
@@ -6,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+/** @brief Groups emitters and updates and renders them together. */
 class Effect
 {
     public:

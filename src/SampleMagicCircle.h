@@ -1,4 +1,8 @@
 #pragma once
+/**
+ * @file
+ * @brief Sample runner for the magic-circle particle effect.
+ */
 #include "../wolf/wolf.h"
 #include "camera.h"
 #include "Effect.h"
@@ -7,6 +11,7 @@
 #include "../samplefw/Sample.h"
 #include <memory>
 
+/** @brief Runs initialization, updates, and rendering for the magic-circle sample. */
 class SampleMagicCircle : public Sample
 {
 public:

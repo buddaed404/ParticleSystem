@@ -1,4 +1,8 @@
 #pragma once
+/**
+ * @file
+ * @brief Custom deleters for Wolf graphics resources.
+ */
 
 #include "../wolf/wolf.h"
 
@@ -6,6 +10,7 @@ namespace particle_rendering
 {
 namespace detail
 {
+/** @brief Destroys a Wolf texture through its resource manager. */
 struct TextureDeleter
 {
     void operator()(wolf::Texture *texture) const
@@ -17,6 +22,7 @@ struct TextureDeleter
     }
 };
 
+/** @brief Destroys a Wolf program through its resource manager. */
 struct ProgramDeleter
 {
     void operator()(wolf::Program *program) const
@@ -28,6 +34,7 @@ struct ProgramDeleter
     }
 };
 
+/** @brief Destroys a Wolf buffer through its resource manager. */
 struct BufferDeleter
 {
     void operator()(wolf::Buffer *buffer) const
@@ -39,6 +46,7 @@ struct BufferDeleter
     }
 };
 
+/** @brief Destroys a Wolf material through its resource manager. */
 struct MaterialDeleter
 {
     void operator()(wolf::Material *material) const
